@@ -2,15 +2,16 @@
 
 Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Stand **v1.5.11-rk.2**,
 originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
-`upstream.json` festgehaltenen Commit. Nutzerfoto meldet inzwischen einen
-erfolgreichen OTA-Upload; laufende Version nach Neustart und Gerätetest offen.
+`upstream.json` festgehaltenen Commit. Das spätere Nutzerfoto um **20:15**
+bestätigt **v1.5.11-rk.2** auf der geöffneten Geräteseite. Installierter und
+gestarteter Stand damit durch Nutzerbeleg bestätigt; Funktionsprüfung offen.
 
 ## Nutzerbeleg zum OTA-Upload
 
 Das nach Bereitstellung der rk.2-Datei gesendete Nutzerfoto (Telefon-Uhrzeit
 20:11) zeigt die AirDot-Einrichtung unter **192.168.178.84**, den grünen Status
-**„Update erfolgreich“** und noch die Versionsplakette **v1.5.11**. Dies belegt
-die Erfolgsmeldung des Uploaddialogs, noch nicht die gestartete rk.2-Firmware.
+**„Update erfolgreich“** und noch die Versionsplakette **v1.5.11**. Dieses erste
+Foto belegte die Erfolgsmeldung, damals noch nicht die gestartete rk.2-Firmware.
 
 Quellprüfung: Die Plakette wird beim Laden der HTML-Seite aus
 `AIRDOT_FIRMWARE_VERSION` erzeugt. Nach erfolgreicher OTA-Antwort ändert das
@@ -18,7 +19,15 @@ JavaScript nur den Uploadstatus; die Plakette wird dabei nicht aktualisiert.
 Die alte Plakette auf derselben Seite beweist daher keinen fehlgeschlagenen
 Firmwarewechsel. Nach Neustart die Einrichtung erneut öffnen/neu laden und
 **v1.5.11-rk.2** ablesen. Kamerawechsel und Warnoptionen anschließend vor Ort
-prüfen. Noch keine bestätigte Laufversion oder bestätigte Funktionsverbesserung.
+prüfen.
+
+**Anschließendes Nutzerfoto, Telefon-Uhrzeit 20:15:** Dieselbe Geräteseite unter
+192.168.178.84 zeigt nun ausdrücklich **v1.5.11-rk.2**, der Uploaddialog wieder
+„Firmwaredatei wählen“. Damit gilt die gestartete Version als durch Nutzerfoto
+bestätigt. Ruhiger Kamerawechsel, Warnfokus, Ton und Langzeitstabilität sind
+dadurch noch nicht praktisch bestätigt. Sichtbare Anzeigeoptionen: dunkler
+Modus, Standortpunkt und automatische Helligkeit ein; automatischer
+Bildschirmwechsel aus. Keine Einstellungen vom Assistenten geschaltet.
 Ein rein lesender Zugriff aus der Cloud ergab HTTP 503; daraus keinen Defekt
 des Hausgeräts ableiten. Es wurden keine Formulardaten oder Zugangsdaten ausgegeben.
 
@@ -134,8 +143,8 @@ Preference-/Sensor-/Alarmquellen. OTA-Prüfsumme und Validierungshash gültig;
 der Hersteller-Netzwerkhook läuft, Hersteller-Updatekomponente und HTTP-
 Download-OTA fehlen im erzeugten Programm. Details in `build-info.json`.
 Der Bildcache-Header wird ausdrücklich eingebunden, wie LVGL 9.5.0 es benötigt.
-**Kein Upload durch das Build-Werkzeug.** Späterer manueller Upload laut
-Nutzerfoto erfolgreich; gestartete Version und Funktion am Hausgerät noch offen.
+**Kein Upload durch das Build-Werkzeug.** Spätere Nutzerfotos bestätigen den
+manuellen Upload und die gestartete rk.2-Version. Funktionen am Gerät noch prüfen.
 
 Python 3.12–3.14, Abhängigkeiten aus `requirements-build.lock`, ESPHome
 2026.7.0 und ausdrücklich **PlatformIO** verwenden. Der Hersteller-

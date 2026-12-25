@@ -66,5 +66,5 @@
     "local_file_ota": true,
     "device_preferences_reset": false
   },
-  "device_status": "user_screenshot_reports_successful_ota_upload; running_version_after_reboot_and_hardware_behavior_unverified"
+  "device_status": "user_screenshot_at_20_15_confirms_v1.5.11-rk.2_running; camera_refresh_alerts_and_long_term_behavior_unverified"
 }

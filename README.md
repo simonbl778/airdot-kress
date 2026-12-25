@@ -20,9 +20,9 @@ bewusst manuell; kein automatischer Hersteller-Updatecheck oder OTA-Download.
 [Herstellerbasis und geschützte Bereiche](kress/upstream.json) ·
 [Arbeitsregeln für spätere KI-/Modellwechsel](AGENTS.md)
 
-Vorbereitung auf Nutzerauftrag vom 25.12.2026. **Nutzerfoto meldet inzwischen
-„Update erfolgreich“; laufende Version nach Neustart und Gerätetest sind noch
-nicht bestätigt.** Die nachfolgende Herstelleranleitung
+Vorbereitung auf Nutzerauftrag vom 25.12.2026. **Nutzerfoto um 20:15 bestätigt
+die gestartete Version v1.5.11-rk.2 am Hausgerät. Kamerawechsel und Warnfunktionen
+sind noch im Betrieb zu prüfen.** Die nachfolgende Herstelleranleitung
 beschreibt teilweise Funktionen der unveränderten Herstellerfirmware.
 Für Updates dieses persönlichen Stands gilt ausschließlich `kress/NOTES.md`.
 
