@@ -115,7 +115,7 @@ Nach erfolgreichem Build:
 .venv/bin/python tools/preview_indoor.py --output /tmp/AirDot-Ring-Vorschau.png
 ```
 
-## Vorherige größere Innenübersicht rk.3
+## Größere Innenübersicht ab rk.3
 
 Die folgenden Angaben dokumentieren die zuvor vorbereitete rk.3-Zeilenansicht.
 Der nachfolgende Nutzerauftrag ersetzt sie durch die oben beschriebene rk.4.
