@@ -81,6 +81,31 @@ Zusätzlich zum neuen/dekodierten Bild wird während des Ladens ein bisheriger
 RAM-Bedarf, Anzeigeverhalten und längere Laufzeit auf dem echten AirDot sind
 nach dem manuellen Update noch vor Ort zu prüfen.
 
+## Beobachtung: links teilweise schwarz
+
+Nach Installation von rk.2 berichtete der Nutzer zunächst ein links teilweise
+abgeschnittenes Bild und präzisierte auf Rückfrage: **„ganz links war zum Teil
+schwarz“**. Eine seitlich verschobene gesamte Aufnahme oder ein abgeschnittenes
+Motiv sind dadurch noch nicht belegt; ein Foto dieser Darstellung liegt nicht vor.
+
+Die Firmware-Konfiguration setzt Overlay, Snapshot-Container und Bild mittig
+auf eine 480×480-Fläche, ohne Container-Padding. Der Pi-Bilddienst zentriert
+erkannte Änderungen auch nahe am Kamerarand: Ausschnittkoordinaten dürfen
+negativ werden, Pillow füllt außerhalb des Quellbildes schwarz auf. Dies ist
+ein plausibler Erklärungsansatz für den schwarzen linken Bereich, keine bereits
+bestätigte Diagnose des konkreten Nutzerbildes. In synthetischen Randmotiven
+reproduziert: links liegendes Motiv erzeugt linken Schwarzraum, mittiges Motiv
+nicht. Erkannte Motive bleiben dabei innerhalb des Displaykreises.
+
+Sechs vorhandene Framing-Tests mit Pillow 13.0.0 bestanden; sechs zusätzliche
+linke Randpositionen geometrisch geprüft. Ein weiterer synthetischer Test zeigt
+eine unabhängige Grenze: Bei wenig kontrastreichen Körperteilen kann nur ein
+heller Teil erkannt werden, sodass nicht erkannte Motivteile außerhalb des
+Zooms liegen. Daraus keine Aussage über das tatsächliche Nutzerbild ableiten.
+Kamera-/Pi-Zugriff aus der Cloud war zuletzt nicht verfügbar. Kein neuer
+Firmwarestand und keine Änderung an Ausschnitt oder laufenden Einstellungen
+für diese noch unbestätigte Ursache vorgenommen.
+
 ## Warnregeln aus dem vorherigen Auftrag
 
 - Normalanzeige: die im Gerät gespeicherte Seitenwahl; für die gewünschte
