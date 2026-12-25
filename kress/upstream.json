@@ -2,7 +2,7 @@
   "repository": "sensy-one/AirDot",
   "base_tag": "v1.5.11",
   "base_commit": "b3c34f31861401dddec96ff7a420516fe7052309",
-  "custom_version": "v1.5.11-rk.3",
+  "custom_version": "v1.5.11-rk.4",
   "update_policy": "manual_review_and_manual_ota_only",
   "protected_paths": [
     "AirDot.yaml",
@@ -29,6 +29,16 @@
     "packages/ui/theme.yaml",
     "ui/pages/air_quality_summary.yaml",
     "includes/airdot/ui/indoor_model.h",
-    "includes/airdot/ui/indoor_view.h"
-  ]
+    "includes/airdot/ui/indoor_view.h",
+    "packages/integrations/display_controls.yaml",
+    "packages/hardware/sen66_sensor.yaml",
+    "packages/hardware/spa06_sensor.yaml"
+  ],
+  "design_reference": {
+    "url": "https://github.com/sensy-one/AirDot/pull/34",
+    "author": "aguilaair",
+    "head_commit": "965eecdffd1227099b8840f99aad697523711b3c",
+    "merged": false,
+    "scope": "circular segmented composition; own implementation and HA PV input"
+  }
 }

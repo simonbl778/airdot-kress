@@ -299,3 +299,36 @@ class PolicyTests(unittest.TestCase):
         native_audio = original[original.index(start):original.index(old_end)].strip()
         updated_audio = current[current.index(start):current.index('auto reading =')].strip()
         self.assertEqual(updated_audio, native_audio)
+
+    def test_ring_focus_preserves_entry_clear_snooze_and_night_rules(self):
+        path = 'packages/ui/hazard_focus.yaml'
+        previous = subprocess.check_output(['git', '-C', str(ROOT), 'show',
+            'v1.5.11-rk.3:' + path], text=True)
+        current = (ROOT / path).read_text()
+        prefix = previous[:previous.index('          int current_slot = -1;')]
+        prefix = prefix.replace('          constexpr uint32_t HAZARD_FOCUS_ROTATE_MS = 3000UL;\n', '')
+        self.assertEqual(current[:current.index('          // Keep the circular overview visible,')], prefix)
+        self.assertNotIn('HAZARD_FOCUS_ROTATE_MS', current)
+        tail = current[current.index('          // Keep the circular overview visible,'):]
+        self.assertIn('show_summary_page();', tail)
+        self.assertNotIn('history_page)->', tail)
+
+    def test_sensor_calibration_filters_and_detail_histories_are_preserved(self):
+        settings = json.loads((ROOT / 'kress/upstream.json').read_text())
+        for path, anchor in [
+                ('packages/hardware/sen66_sensor.yaml', 'air_quality_summary_temperature_label'),
+                ('packages/hardware/spa06_sensor.yaml', 'air_quality_summary_pressure_label')]:
+            original = subprocess.check_output(['git', '-C', str(ROOT), 'show',
+                settings['base_commit'] + ':' + path], text=True)
+            a = original.index('              AirDot::set_formatted_label(\n                id(' + anchor + ')')
+            # Remove exactly the two obsolete label calls, never the following
+            # pressure-compensation update sent to the CO2 sensor.
+            unit_anchor = ('air_quality_summary_temperature_unit_label' if 'sen66_sensor' in path
+                           else 'air_quality_summary_pressure_unit_label')
+            end_call = original.index(');', original.index('id(' + unit_anchor + ')', a)) + 3
+            expected = original[:a] + original[end_call:]
+            expected = expected.replace('              AirDot::set_formatted_label(id(air_quality_summary_humidity_label), x, "%.0f");\n', '')
+            self.assertEqual((ROOT / path).read_text(), expected, path)
+            if 'spa06_sensor' in path:
+                self.assertIn('AirDot::update_sen66_ambient_pressure(id(sen66_air_quality_sensor), x, id(sen66_pressure_hpa_sent));',
+                              (ROOT / path).read_text())

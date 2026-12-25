@@ -1,52 +1,22 @@
 #!/usr/bin/env python3
-"""Render illustrative Indoor layouts using generated glyphs and the C++ model.
+"""Preview the actual ring scene draw commands with generated firmware glyphs.
 
-This is a layout preview, not a framebuffer capture from a physical AirDot.
-Run after ESPHome code generation with the documented build environment.
+This is an illustrative layout preview, not a physical AirDot framebuffer.
 """
 import argparse
+import json
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+import math
 
 from PIL import Image, ImageDraw, ImageFont
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COLORS = ['#20e840', '#ffd400', '#ff8c00', '#ff2b2b', '#ff006e']
-
-EXPORT = r'''
-#include "includes/airdot/ui/indoor_model.h"
-#include "includes/airdot/air_quality/classification.h"
-#include <iostream>
-#include <cstdlib>
-int main(int argc, char **argv) {
-  if (argc != 6) return 1;
-  using namespace AirDot;
-  const AirQualityMetric metrics[] = {AirQualityMetric::PM25, AirQualityMetric::CO2,
-      AirQualityMetric::VOC, AirQualityMetric::PM10, AirQualityMetric::NOX};
-  const char *names[] = {"PM2.5", "CO₂", "VOC", "PM10", "NOx"};
-  const char *units[] = {"µg/m³", "ppm", "Index", "µg/m³", "Index"};
-  std::array<indoor::Reading, 5> readings;
-  int worst = 0;
-  for (size_t i = 0; i < readings.size(); ++i) {
-    float value = sanitized_air_quality_metric_value(metrics[i], std::atof(argv[i + 1]));
-    int level = threshold_level(value, metric_status_thresholds(AirQualityProfile::GLOBAL_WHO_EEA_STRICT, metrics[i]));
-    readings[i] = {names[i], units[i], value, level, i == 0 || i == 3};
-    worst = std::max(worst, level);
-  }
-  auto selected = indoor::select_attention(readings, false);
-  auto bounds = indoor::attention_bounds(selected.count);
-  std::cout << worst << '\t' << indoor::compact(selected.count) << '\t' << bounds.x << '\t' << bounds.y << '\n';
-  for (size_t i = 0; i < selected.count; ++i) {
-    const auto &r = selected.readings[i];
-    auto rect = indoor::slot(i, selected.count);
-    char value[24]; indoor::format_value(r, value, sizeof(value));
-    std::cout << r.name << '\t' << r.unit << '\t' << value << '\t' << r.level << '\t' << rect.x << '\t' << rect.y << '\n';
-  }
-}
-'''
+FONT_IDS = ['ui_font_summary_temperature', 'ui_font_summary_temperature_unit',
+            'ui_font_summary_secondary', 'ui_font_summary_header',
+            'ui_font_summary_ring', 'ui_font_summary_status', 'ui_font_summary_action']
 
 
 class BitmapFont:
@@ -81,50 +51,54 @@ class BitmapFont:
             x += advance + spacing
 
 
-def render(fonts, export, values):
-    rows = subprocess.check_output([str(export), *map(str, values)], text=True).splitlines()
-    level, grid, root_x, root_y = map(int, rows[0].split('\t'))
-    image = Image.new('RGB', (480, 480), 'black')
-    def text(name, value, x, y, color='white', spacing=0):
-        fonts[name].draw(image, value, x, y, color, spacing)
-    def width(name, value): return fonts[name].width(value)
-    def centered(name, value, y, color='white', spacing=0):
-        fonts[name].draw(image, value, (480 - fonts[name].width(value, spacing)) // 2, y, color, spacing)
-    h = fonts['header']
-    header_x = (480 - h.width('●') - 6 - h.width('Innen')) // 2
-    text('header', '●', header_x, 18, COLORS[0])
-    text('header', 'Innen', header_x + h.width('●') + 6, 20)
-    x = (480 - width('temperature', '23.1') - 6 - width('temperature_unit', '°C')) // 2
-    text('temperature', '23.1', x, 60)
-    text('temperature_unit', '°C', x + width('temperature', '23.1') + 6, 99)
-    total = width('secondary', '56') + width('unit', '%') + width('secondary', '979') + width('unit', 'hPa') + 36
-    x = (480 - total) // 2
-    for kind, value, y, gap in [('secondary', '56', 157, 6), ('unit', '%', 162, 24),
-                               ('secondary', '979', 157, 6), ('unit', 'hPa', 162, 0)]:
-        text(kind, value, x, y)
-        x += width(kind, value) + gap
-    language = yaml.safe_load((ROOT / 'i18n/de.yaml').read_text())['air_quality']
-    status = language[['balanced', 'moderate', 'poor', 'unhealthy', 'hazardous'][level]]
-    centered('status', status['status'], 198, COLORS[level], 1)
-    centered('action', status['action'], 237)
+
+def font_header(fonts):
+    out = ['#pragma once', 'inline AirDot::indoor::Fonts preview_fonts() {']
+    for i, (name, font) in enumerate(fonts.items()):
+        advances = ','.join('{%d,%d}' % (ord(c), data[0]) for c, data in font.glyphs.items())
+        out.append('static const lv_font_t f%d{"%s",%d,{%s}};' % (i, name, font.height, advances))
+    out.append('return {' + ','.join('&f%d' % i for i in range(len(fonts))) + '};}')
+    return '\n'.join(out)
+
+
+def render(fonts, data):
+    background = '#000000' if data['dark'] else '#ffffff'
+    image = Image.new('RGB', (480, 480), background)
     draw = ImageDraw.Draw(image)
-    for row in rows[1:]:
-        name, unit, value, raw_level, dx, dy = row.split('\t')
-        x, y = root_x + int(dx), root_y + int(dy)
-        dot_x, dot_y = x + (4 if grid else 0), y + (3 if grid else 11)
-        draw.ellipse((dot_x, dot_y, dot_x + 25, dot_y + 25), fill=COLORS[int(raw_level)])
-        text('compact_name' if grid else 'name', name, x + (38 if grid else 40), y + (0 if grid else 4))
-        kind = 'compact_value' if grid else 'value'
-        total = width(kind, value) + 4 + width('value_unit', unit)
-        if total > (150 if grid else 154):
-            raise ValueError(f'Numeric row does not fit: {name}, {value} {unit}')
-        nx = x + (150 - total) // 2 if grid else x + 300 - total
-        ny = y + (68 if grid else 48)
-        text(kind, value, nx, ny - fonts[kind].height)
-        text('value_unit', unit, nx + width(kind, value) + 4, ny - fonts['value_unit'].height - 4)
-    mask = Image.new('L', (480, 480))
-    ImageDraw.Draw(mask).ellipse((1, 1, 478, 478), fill=255)
-    outside = Image.new('RGB', (480, 480), '#141820')
+    for command in data['draws']:
+        kind = command['kind']
+        color = '#%06x' % command['color']
+        if kind == 'text':
+            font = fonts[command['font']]
+            text = command['text']
+            x1, y1, x2, y2 = command['area']
+            width = font.width(text)
+            if width > x2 - x1 + 1:
+                raise ValueError(f'Text wider than its firmware box: {text!r}, {width}px > {x2-x1+1}px')
+            x = x1 + (x2-x1+1-width)//2 if command['align'] == 1 else x1
+            font.draw(image, text, x, y1, color)
+        elif kind == 'rect':
+            args = {'outline': color, 'width': command['width']} if command['outline'] else {'fill': color}
+            draw.rounded_rectangle(command['area'], radius=command['radius'], **args)
+        elif kind == 'arc':
+            x, y = command['p1']; radius = command['radius']; width = command['width']
+            draw.arc((x-radius, y-radius, x+radius, y+radius), command['start'], command['end'], fill=color, width=width)
+            for angle in [command['start'], command['end']]:
+                theta = math.radians(angle)
+                cx, cy = x+(radius-width/2)*math.cos(theta), y+(radius-width/2)*math.sin(theta)
+                draw.ellipse((cx-width/2, cy-width/2, cx+width/2, cy+width/2), fill=color)
+        elif kind == 'line':
+            draw.line([tuple(command['p1']), tuple(command['p2'])], fill=color, width=command['width'])
+    # Detect clipped foreground before applying the circular display mask.
+    raw = image.load()
+    bg = (0,0,0) if data['dark'] else (255,255,255)
+    for y in range(480):
+        for x in range(480):
+            if (x-240)**2+(y-240)**2 > 238**2 and raw[x,y] != bg:
+                raise ValueError(f'Foreground outside round display at {x},{y}')
+    mask = Image.new('L', (480,480))
+    ImageDraw.Draw(mask).ellipse((1,1,478,478), fill=255)
+    outside = Image.new('RGB', (480,480), '#141820')
     outside.paste(image, mask=mask)
     return outside
 
@@ -135,29 +109,30 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     source = args.generated.read_text()
-    names = ['header', 'temperature', 'temperature_unit', 'secondary', 'status', 'action',
-             'name', 'value', 'compact_name', 'compact_value', 'value_unit']
-    fonts = {name: BitmapFont(source, 'ui_font_summary_' + name) for name in names}
-    fonts['unit'] = BitmapFont(source, 'ui_font_summary_unit')
-    sheet = Image.new('RGB', (1536, 602), '#141820')
+    fonts = {name: BitmapFont(source, name) for name in FONT_IDS}
+    sheet = Image.new('RGB', (1536,602), '#141820')
     caption_font = ImageFont.truetype(str(ROOT / '.esphome/font/Roboto@400@False@v1.ttf'), 22)
     captions = ImageDraw.Draw(sheet)
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp)
-        (directory / 'export.cpp').write_text(EXPORT)
-        binary = directory / 'export'
-        subprocess.run(['g++', '-std=c++17', '-I', str(ROOT), str(directory / 'export.cpp'), '-o', str(binary)], check=True)
-        samples = [('Alles grün', [2, 500, 90, 8, 1]),
-                   ('Drei auffällige Werte', [35, 1200, 90, 30, 1]),
-                   ('Fünf auffällige Werte', [35, 1200, 225, 30, 80])]
-        for index, (caption, values) in enumerate(samples):
+        (directory / 'generated_fonts.h').write_text(font_header(fonts))
+        binary = directory / 'scene'
+        subprocess.run(['g++','-std=c++17','-DINDOOR_PREVIEW_FONTS','-I',str(directory),
+            '-I',str(ROOT / 'tests/stubs/indoor'),'-I',str(ROOT),
+            str(ROOT / 'tests/indoor_scene_host.cpp'),'-o',str(binary)], check=True)
+        rendered = {}
+        for case in ['good','pv','poor','critical','all','pv-stale','missing','warmup','light']:
+            data = json.loads(subprocess.check_output([str(binary),'json',case],text=True))
+            rendered[case] = render(fonts,data)
+        for index,(case,title) in enumerate([('good','Alle Luftwerte gut'),('pv','Optional: PV-Batterie'),('poor','Schlechtester Wert im Fokus')]):
             x = 16 + index * 512
-            sheet.paste(render(fonts, binary, values), (x, 58))
-            captions.text((x + 240, 26), caption, font=caption_font, fill='white', anchor='mm')
-    captions.text((768, 574), 'Layout-Vorschau · Beispielwerte · keine Aufnahme des Hausgeräts',
-                  font=caption_font, fill='#a4acba', anchor='mm')
-    args.output.parent.mkdir(parents=True, exist_ok=True)
+            sheet.paste(rendered[case], (x,58))
+            captions.text((x+240,26),title,font=caption_font,fill='white',anchor='mm')
+    captions.text((768,574),'Layout-Vorschau · Beispielwerte · keine Aufnahme des Hausgeräts',
+                  font=caption_font,fill='#a4acba',anchor='mm')
+    args.output.parent.mkdir(parents=True,exist_ok=True)
     sheet.save(args.output)
+    print('Nine scene variants checked; actual C++ draw commands and generated firmware glyphs.')
     print(args.output)
 
 

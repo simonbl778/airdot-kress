@@ -64,6 +64,16 @@ api:
                   if (lv_screen_active() != nullptr)
                     lv_obj_invalidate(lv_screen_active());
 
+    # Display input only: never changes inverter/battery settings.
+    - action: update_pv_battery
+      variables:
+        state_of_charge: float
+        available: bool
+      then:
+        - lambda: |-
+            AirDot::indoor::dashboard().battery.receive(esphome::millis_64(), state_of_charge, available);
+        - script.execute: ui_refresh_air_quality_summary
+
     - action: clear_snapshot_alert
       then:
         - script.execute: ui_hide_display_alert

@@ -41,16 +41,7 @@ script:
           };
 
           set_background(id(air_quality_summary_page));
-          set_text(id(air_quality_summary_connection_label));
-          set_text(id(air_quality_summary_temperature_label));
-          set_text(id(air_quality_summary_temperature_unit_label));
-          set_text(id(air_quality_summary_humidity_label));
-          set_text(id(air_quality_summary_humidity_unit_label));
-          set_text(id(air_quality_summary_pressure_label));
-          set_text(id(air_quality_summary_pressure_unit_label));
-          set_text(id(air_quality_summary_status_label));
-          set_text(id(air_quality_summary_action_label));
-          AirDot::indoor::set_attention_foreground(text);
+          AirDot::indoor::scene().invalidate();
 
           set_background(id(time_page));
           set_text(id(time_page_connection_label));

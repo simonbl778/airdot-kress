@@ -47,7 +47,6 @@ script:
           constexpr uint32_t HAZARD_FOCUS_ENTER_DELAY_MS = 4000UL;
           constexpr uint32_t HAZARD_FOCUS_CLEAR_DELAY_MS = 4000UL;
           constexpr uint32_t HAZARD_FOCUS_STATUS_HOLD_MS = 4000UL;
-          constexpr uint32_t HAZARD_FOCUS_ROTATE_MS = 3000UL;
           const uint32_t focus_now = millis();
 
           const bool warmup_active =
@@ -223,76 +222,14 @@ script:
             return;
           }
 
-          int current_slot = -1;
-          for (int i = 0; i < active_count; i++) {
-            if (active_metrics[i] == id(air_quality_hazard_focus_metric)) {
-              current_slot = i;
-              break;
-            }
-          }
-
-          int target_slot = current_slot >= 0 ? current_slot : 0;
-          if (current_slot < 0) {
-            id(air_quality_hazard_focus_last_switch_ms) = focus_now;
-          } else if (
-              active_count > 1 &&
-              static_cast<uint32_t>(focus_now - id(air_quality_hazard_focus_last_switch_ms)) >=
-                HAZARD_FOCUS_ROTATE_MS) {
-            target_slot = (current_slot + 1) % active_count;
-            id(air_quality_hazard_focus_last_switch_ms) = focus_now;
-          }
-
-          const int target_metric = active_metrics[target_slot];
-          bool target_page_showing = false;
-          switch (target_metric) {
-            case FOCUS_PM1:
-              target_page_showing = id(pm1_history_page)->is_showing();
-              break;
-            case FOCUS_PM25:
-              target_page_showing = id(pm25_history_page)->is_showing();
-              break;
-            case FOCUS_PM4:
-              target_page_showing = id(pm4_history_page)->is_showing();
-              break;
-            case FOCUS_PM10:
-              target_page_showing = id(pm10_history_page)->is_showing();
-              break;
-            case FOCUS_CO2:
-              target_page_showing = id(co2_history_page)->is_showing();
-              break;
-            case FOCUS_VOC:
-              target_page_showing = id(voc_history_page)->is_showing();
-              break;
-            case FOCUS_NOX:
-              target_page_showing = id(nox_history_page)->is_showing();
-              break;
-          }
-
-          if (target_metric == id(air_quality_hazard_focus_metric) && target_page_showing) {
+          // Keep the circular overview visible, with its single worst value and
+          // trend in the center. Native entry/clear/snooze/night rules above stay.
+          int target_metric = active_metrics[0];
+          const int selected = AirDot::indoor::dashboard().selection.index;
+          for (int i = 0; i < active_count; ++i)
+            if (active_metrics[i] == selected) target_metric = selected;
+          if (id(air_quality_hazard_focus_metric) == target_metric && id(air_quality_summary_page)->is_showing())
             return;
-          }
-
           id(air_quality_hazard_focus_metric) = target_metric;
-          switch (target_metric) {
-            case FOCUS_PM1:
-              id(pm1_history_page)->get_parent()->show_page(id(pm1_history_page)->index, LV_SCREEN_LOAD_ANIM_NONE, 0);
-              break;
-            case FOCUS_PM25:
-              id(pm25_history_page)->get_parent()->show_page(id(pm25_history_page)->index, LV_SCREEN_LOAD_ANIM_NONE, 0);
-              break;
-            case FOCUS_PM4:
-              id(pm4_history_page)->get_parent()->show_page(id(pm4_history_page)->index, LV_SCREEN_LOAD_ANIM_NONE, 0);
-              break;
-            case FOCUS_PM10:
-              id(pm10_history_page)->get_parent()->show_page(id(pm10_history_page)->index, LV_SCREEN_LOAD_ANIM_NONE, 0);
-              break;
-            case FOCUS_CO2:
-              id(co2_history_page)->get_parent()->show_page(id(co2_history_page)->index, LV_SCREEN_LOAD_ANIM_NONE, 0);
-              break;
-            case FOCUS_VOC:
-              id(voc_history_page)->get_parent()->show_page(id(voc_history_page)->index, LV_SCREEN_LOAD_ANIM_NONE, 0);
-              break;
-            case FOCUS_NOX:
-              id(nox_history_page)->get_parent()->show_page(id(nox_history_page)->index, LV_SCREEN_LOAD_ANIM_NONE, 0);
-              break;
-          }
+          id(air_quality_hazard_focus_last_switch_ms) = focus_now;
+          show_summary_page();

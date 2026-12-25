@@ -94,3 +94,11 @@ switch:
           id(air_quality_hazard_last_chirp_ms) = 0;
           id(air_quality_hazard_sound_snooze_until_ms) = 0;
           id(alert_buzzer_pwm).turn_off();
+
+  - platform: template
+    id: ha_pv_battery_display
+    name: PV Battery Display
+    icon: mdi:battery
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF

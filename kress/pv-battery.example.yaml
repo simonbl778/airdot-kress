@@ -1,0 +1,21 @@
+# Optional HA automation for the AirDot Kress PV display input.
+# Replace the source sensor and ESPHome action with the names in your HA.
+# This file is an example, never automatically installed or activated.
+# Enable "PV Battery Display" on the target AirDot separately.
+alias: AirDot – PV-Batterieladestand anzeigen
+description: Überträgt nur den Anzeigewert; steuert weder Wechselrichter noch Batterie.
+triggers:
+  - trigger: state
+    entity_id: sensor.pv_battery_state_of_charge
+  - trigger: time_pattern
+    minutes: "/1"
+  - trigger: homeassistant
+    event: start
+actions:
+  - action: esphome.airdot_82bb7c_update_pv_battery
+    data:
+      state_of_charge: "{{ states('sensor.pv_battery_state_of_charge') | float(0) }}"
+      available: >-
+        {% set value = states('sensor.pv_battery_state_of_charge') %}
+        {{ is_number(value) and 0 <= (value | float(-1)) <= 100 }}
+mode: restart

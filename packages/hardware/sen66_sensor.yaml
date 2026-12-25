@@ -85,10 +85,6 @@ sensor:
                 id(temp_history_min_label), id(temp_history_max_label), id(temp_history_empty_label),
                 temperature_display_value, "%.1f",
                 AirDot::temperature_metric_color());
-              AirDot::set_formatted_label(
-                id(air_quality_summary_temperature_label), temperature_display_value, "%.0f");
-              lv_label_set_text(
-                id(air_quality_summary_temperature_unit_label), AirDot::onboarding::temperature_unit_text(unit_system));
           - script.execute: ui_refresh_air_quality_summary
     humidity:
       filters:
@@ -108,7 +104,6 @@ sensor:
                 history, id(hum_current_value_label), id(hum_history_line),
                 id(hum_history_min_label), id(hum_history_max_label), id(hum_history_empty_label), x, "%.1f",
                 AirDot::humidity_metric_color());
-              AirDot::set_formatted_label(id(air_quality_summary_humidity_label), x, "%.0f");
           - script.execute: ui_refresh_air_quality_summary
     voc:
       id: voc

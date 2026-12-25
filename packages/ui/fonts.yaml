@@ -66,36 +66,20 @@ font:
   - file: "gfonts://Roboto"
     id: ui_font_summary_header
     size: 32
-    glyphs: &summary_text_glyphs " -,'.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÂĂÄÉÍÎÓÖŐȘȚÚÜŰČĚŘŠáâăäéîíóöőșțúüűčěňřšťůýžèûÛ’●₂₅₀µ³%°"
+    glyphs: &summary_text_glyphs " -+,'.:/()0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÂĂÄÉÍÎÓÖŐȘȚÚÜŰČĚŘŠáâăäéîíóöőșțúüűčěňřšťůýžèûÛ’●₂₅₀µ³%°"
   - file: "gfonts://Roboto"
     id: ui_font_summary_secondary
     size: 32
-    glyphs: "-.0123456789"
+    glyphs: " %-.0123456789"
   - file: "gfonts://Roboto"
     id: ui_font_summary_status
-    size: 32
+    size: 24
     glyphs: " -0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂĂÄÉÍÎÓÖŐȘȚÚÜŰŠ"
   - file: "gfonts://Roboto"
     id: ui_font_summary_action
     size: 20
     glyphs: *summary_text_glyphs
   - file: "gfonts://Roboto"
-    id: ui_font_summary_name
-    size: 32
-    glyphs: "CO₂PM2.510NxV"
-  - file: "gfonts://Roboto"
-    id: ui_font_summary_value
-    size: 36
-    glyphs: "-.0123456789"
-  - file: "gfonts://Roboto"
-    id: ui_font_summary_compact_name
-    size: 28
-    glyphs: "CO₂PM2.510NxV"
-  - file: "gfonts://Roboto"
-    id: ui_font_summary_compact_value
-    size: 30
-    glyphs: "-.0123456789"
-  - file: "gfonts://Roboto"
-    id: ui_font_summary_value_unit
-    size: 20
-    glyphs: "µg/m³pIndex"
+    id: ui_font_summary_ring
+    size: 24
+    glyphs: "CO₂PM2.5410NxV-"

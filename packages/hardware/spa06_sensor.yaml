@@ -27,9 +27,5 @@ sensor:
                 id(pressure_history_min_label), id(pressure_history_max_label), id(pressure_history_empty_label),
                 pressure_display_value, pressure_display_format,
                 AirDot::pressure_metric_color());
-              AirDot::set_formatted_label(
-                id(air_quality_summary_pressure_label), pressure_display_value, pressure_display_format);
-              lv_label_set_text(
-                id(air_quality_summary_pressure_unit_label), AirDot::onboarding::pressure_unit_text(unit_system));
               AirDot::update_sen66_ambient_pressure(id(sen66_air_quality_sensor), x, id(sen66_pressure_hpa_sent));
           - script.execute: ui_refresh_air_quality_summary
