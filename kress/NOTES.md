@@ -4,6 +4,14 @@ Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Stand **v1.5.11-rk.2**,
 originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
 `upstream.json` festgehaltenen Commit. Keine Firmware am Hausgerät installiert.
 
+Der Nutzer hat das private Repository
+[simonbl778/airdot-kress](https://github.com/simonbl778/airdot-kress) angelegt;
+Lese- und Schreibzugriff sind geprüft. Hier wird der Firmwarequellstand samt
+Tests und Buildnachweis gepflegt. Die geprüfte OTA-Datei wird als manuelle
+Testversion bereitgestellt. Ein Git-Push oder Release führt keinen Upload
+zum AirDot aus. Die ursprüngliche Repository-Anlage war mit dem verfügbaren
+GitHub-Zugang nicht möglich; die anschließende Nutzeranlage hat dies gelöst.
+
 ## Bildfolge ohne Wechsel zur Innen-Seite
 
 Der Nutzer berichtet, dass zwischen den Kameraaufnahmen immer wieder die

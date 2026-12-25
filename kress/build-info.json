@@ -19,7 +19,9 @@
       "packages/integrations/firmware_update.yaml",
       "packages/ui/hazard_focus.yaml",
       "substitutions.yaml"
-    ]
+    ],
+    "repository": "https://github.com/simonbl778/airdot-kress",
+    "firmware_source_commit": "f73e1c20bfeea0e1a6324b07b5d787b65b3eac56"
   },
   "tools": {
     "esphome": "2026.7.0",
@@ -64,6 +66,5 @@
     "local_file_ota": true,
     "device_preferences_reset": false
   },
-  "device_status": "not_uploaded; hardware display and RAM use unverified",
-  "github_status": "repository_creation_blocked_by_integration_permission; target URL not yet supplied"
+  "device_status": "not_uploaded; hardware display and RAM use unverified"
 }

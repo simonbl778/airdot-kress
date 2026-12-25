@@ -1,5 +1,7 @@
 # AirDot Kress – persönliche Firmware
 
+Eigenes Repository: [simonbl778/airdot-kress](https://github.com/simonbl778/airdot-kress).
+
 Eigener Stand **v1.5.11-rk.2** für originale SENSY-ONE-AirDots:
 Kamerabilder ohne Rücksprung zur Innen-Seite aktualisieren, Fokus ab
 SCHLECHT und Luftqualitätswarnton erst bei KRITISCH. Firmwarepflege
@@ -72,7 +74,7 @@ Do not combine this step with MQTT discovery (**Optional: Connect to MQTT** unde
 2. In Home Assistant, go to **Settings > Devices & services**.
 3. Under **Discovered**, find AirDot as an ESPHome device and select **Add**.
 4. Confirm. Home Assistant does not ask for an encryption key, because the firmware does not use one.
-5. AirDot shows up as a device with its measurements, display controls and a **Firmware Update** entity. Setup is complete.
+5. AirDot shows up as a device with its measurements and display controls. This personal firmware omits the manufacturer **Firmware Update** entity; see [manual updates](#firmware-updates--manual-for-airdot-kress).
 
 If AirDot is not discovered, select **Add integration**, choose **ESPHome** and enter the IP address that AirDot shows when you open setup.
 
