@@ -337,6 +337,23 @@ Build ausführen. Geräteupdate bleibt ein eigener manueller Schritt.
 
 ## Build und Installation
 
+### Gewünschter Updatezugang ohne physischen Knopf
+
+Weitere Nutzerrückmeldung vom 25.12.2026: Für jeden Browser-Upload erst die
+AirDot-Taste zum Öffnen des Einrichtungsmodus halten zu müssen, ist lästig.
+Quellprüfung: Der Setup-Webserver wird bisher nur für das Portal gestartet,
+der Handler akzeptiert Anfragen nur bei aktivem Portal, nach zehn Minuten
+ohne Aktivität wird es geschlossen. Native ESPHome-Netzwerk-OTA ist dagegen
+ein eigener, technisch nicht an diese Taste gebundener Uploadweg.
+
+Ein jederzeit im Heimnetz erreichbarer Browser-Updatezugang wäre eine separate
+Ergonomieänderung. Dafür nur die Verwaltungs-/Uploadseite bereitstellen und
+die bestehenden Upload-Vorbereitungen erst nach Dateiauswahl/Uploadstart
+aktivieren. Nicht einfach den ganzen Einrichtungsmodus dauerhaft setzen:
+dieser begrenzt normale Onlinefunktionen und unterdrückt Kameraeinblendungen.
+Automatische Herstellerchecks/-downloads sollen weiterhin ausgeschaltet bleiben.
+**Noch nicht implementiert; rk.4 behält den bisherigen Browser-Zugang per Taste.**
+
 Neuer Stand **rk.4**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
 PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
 **1.814.480 Bytes**, SHA-256
