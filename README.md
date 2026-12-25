@@ -2,6 +2,15 @@
 
 Eigenes Repository: [simonbl778/airdot-kress](https://github.com/simonbl778/airdot-kress).
 
+**Offizielle Herstellerreferenz (upstream):**
+[sensy-one/AirDot](https://github.com/sensy-one/AirDot).
+Unsere festgehaltene Basis ist
+[v1.5.11, Commit b3c34f3](https://github.com/sensy-one/AirDot/tree/b3c34f31861401dddec96ff7a420516fe7052309).
+
+- [Unsere aktuellen Änderungen gegenüber der Herstellerbasis](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...main)
+- [Vergleich des geprüften Firmwarestands v1.5.11-rk.2](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.2)
+- [Offizielle Hersteller-Releases und Änderungsbeschreibungen](https://github.com/sensy-one/AirDot/releases)
+
 Eigener Stand **v1.5.11-rk.2** für originale SENSY-ONE-AirDots:
 Kamerabilder ohne Rücksprung zur Innen-Seite aktualisieren, Fokus ab
 SCHLECHT und Luftqualitätswarnton erst bei KRITISCH. Firmwarepflege

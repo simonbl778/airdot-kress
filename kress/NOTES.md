@@ -65,6 +65,16 @@ nach dem manuellen Update noch vor Ort zu prüfen.
 
 ## Bewusst manuelle Firmwarepflege
 
+Verbindliche Herstellerreferenz ist
+[sensy-one/AirDot](https://github.com/sensy-one/AirDot), festgehaltene Basis
+[v1.5.11 / b3c34f3](https://github.com/sensy-one/AirDot/tree/b3c34f31861401dddec96ff7a420516fe7052309).
+Die gemeinsame Herstellerhistorie und die erhaltenen Tags ermöglichen direkt
+auf GitHub den [Vergleich unserer aktuellen Änderungen](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...main)
+und den [Vergleich des geprüften Firmwarestands](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.2).
+Diese Links sind in der README sichtbar hinterlegt. Neue offizielle
+[Releases](https://github.com/sensy-one/AirDot/releases) werden weiterhin
+bewusst manuell geprüft; die Referenz führt keine Übernahme aus.
+
 Die Herstellerbasis prüft automatisch alle sechs Stunden auf neue Releases;
 eine Installation erfolgt laut Hersteller erst nach Bestätigung. Für den
 eigenen Stand sind sowohl diese Update-Entität als auch ihr Manifest-Verweis
