@@ -2,7 +2,25 @@
 
 Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Stand **v1.5.11-rk.2**,
 originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
-`upstream.json` festgehaltenen Commit. Keine Firmware am Hausgerät installiert.
+`upstream.json` festgehaltenen Commit. Nutzerfoto meldet inzwischen einen
+erfolgreichen OTA-Upload; laufende Version nach Neustart und Gerätetest offen.
+
+## Nutzerbeleg zum OTA-Upload
+
+Das nach Bereitstellung der rk.2-Datei gesendete Nutzerfoto (Telefon-Uhrzeit
+20:11) zeigt die AirDot-Einrichtung unter **192.168.178.84**, den grünen Status
+**„Update erfolgreich“** und noch die Versionsplakette **v1.5.11**. Dies belegt
+die Erfolgsmeldung des Uploaddialogs, noch nicht die gestartete rk.2-Firmware.
+
+Quellprüfung: Die Plakette wird beim Laden der HTML-Seite aus
+`AIRDOT_FIRMWARE_VERSION` erzeugt. Nach erfolgreicher OTA-Antwort ändert das
+JavaScript nur den Uploadstatus; die Plakette wird dabei nicht aktualisiert.
+Die alte Plakette auf derselben Seite beweist daher keinen fehlgeschlagenen
+Firmwarewechsel. Nach Neustart die Einrichtung erneut öffnen/neu laden und
+**v1.5.11-rk.2** ablesen. Kamerawechsel und Warnoptionen anschließend vor Ort
+prüfen. Noch keine bestätigte Laufversion oder bestätigte Funktionsverbesserung.
+Ein rein lesender Zugriff aus der Cloud ergab HTTP 503; daraus keinen Defekt
+des Hausgeräts ableiten. Es wurden keine Formulardaten oder Zugangsdaten ausgegeben.
 
 Der Nutzer hat das private Repository
 [simonbl778/airdot-kress](https://github.com/simonbl778/airdot-kress) angelegt;
@@ -19,7 +37,8 @@ mit **HTTP 401 Bad credentials** abgewiesen. Anschließend wurden keine Releases
 oder verbliebenen Entwürfe gefunden. Dies betrifft den Binär-Upload; Git-Push,
 Repository-Lesezugriff und Buildnachweis sind verifiziert. Datei und Prüfsumme
 sind im Chat vorhanden, ein neuer Build ist mit den unten dokumentierten
-Quellen und Abhängigkeiten möglich. Kein Geräteupdate ausgeführt.
+Quellen und Abhängigkeiten möglich. Der Repository-Push führt kein Geräteupdate
+aus; der spätere Nutzerbeleg zum manuellen Upload ist oben dokumentiert.
 
 ## Bildfolge ohne Wechsel zur Innen-Seite
 
@@ -115,7 +134,8 @@ Preference-/Sensor-/Alarmquellen. OTA-Prüfsumme und Validierungshash gültig;
 der Hersteller-Netzwerkhook läuft, Hersteller-Updatekomponente und HTTP-
 Download-OTA fehlen im erzeugten Programm. Details in `build-info.json`.
 Der Bildcache-Header wird ausdrücklich eingebunden, wie LVGL 9.5.0 es benötigt.
-**Kein Upload und noch keine Funktionsbestätigung am Hausgerät.**
+**Kein Upload durch das Build-Werkzeug.** Späterer manueller Upload laut
+Nutzerfoto erfolgreich; gestartete Version und Funktion am Hausgerät noch offen.
 
 Python 3.12–3.14, Abhängigkeiten aus `requirements-build.lock`, ESPHome
 2026.7.0 und ausdrücklich **PlatformIO** verwenden. Der Hersteller-

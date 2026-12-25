@@ -66,5 +66,5 @@
     "local_file_ota": true,
     "device_preferences_reset": false
   },
-  "device_status": "not_uploaded; hardware display and RAM use unverified"
+  "device_status": "user_screenshot_reports_successful_ota_upload; running_version_after_reboot_and_hardware_behavior_unverified"
 }
