@@ -84,7 +84,7 @@ script:
           AirDot::set_history_placeholder_labels(id(lux_history_min_label), id(lux_history_max_label), history_text);
           AirDot::set_formatted_label(
             id(air_quality_summary_temperature_label),
-            AirDot::onboarding::display_temperature_c(id(air_temperature).state, unit_system), "%.0f");
+            AirDot::onboarding::display_temperature_c(id(air_temperature).state, unit_system), "%.1f");
           lv_label_set_text(
             id(air_quality_summary_temperature_unit_label), AirDot::onboarding::temperature_unit_text(unit_system));
           AirDot::set_formatted_label(id(air_quality_summary_humidity_label), id(air_humidity).state, "%.0f");
@@ -100,7 +100,7 @@ script:
             id(air_quality_summary_connection_label),
             AirDot::connection_location_text(false, ui_language));
           lv_obj_set_style_text_font(
-            id(air_quality_summary_connection_label), id(ui_font_small),
+            id(air_quality_summary_connection_label), id(ui_font_summary_header),
             LV_PART_MAIN);
           AirDot::set_text_color(
             id(air_quality_summary_connection_indicator_label),
@@ -120,10 +120,10 @@ script:
             id(pm1).state, id(pm25).state, id(pm4).state, id(pm10).state,
             id(voc).state, id(nox).state, id(co2).state);
           lv_obj_set_style_text_font(
-            id(air_quality_summary_status_label), id(ui_font_status),
+            id(air_quality_summary_status_label), id(ui_font_summary_status),
             LV_PART_MAIN);
           lv_obj_set_style_text_font(
-            id(air_quality_summary_action_label), id(ui_font_action),
+            id(air_quality_summary_action_label), id(ui_font_summary_action),
             LV_PART_MAIN);
           if (warmup_active) {
             AirDot::set_value_placeholder_spacing(id(air_quality_summary_status_label), true);
@@ -166,31 +166,26 @@ script:
             id(air_quality_hazard_last_chirp_ms) = 0;
           }
 
-          AirDot::set_text_color(
-            id(air_quality_summary_pm25_indicator_label),
-            AirDot::color_for_thresholds(
-              id(pm25).state,
-              AirDot::onboarding::load_air_quality_status_thresholds(AirDot::AirQualityMetric::PM25)));
-          AirDot::set_text_color(
-            id(air_quality_summary_co2_indicator_label),
-            AirDot::color_for_thresholds(
-              id(co2).state,
-              AirDot::onboarding::load_air_quality_status_thresholds(AirDot::AirQualityMetric::CO2)));
-          AirDot::set_text_color(
-            id(air_quality_summary_voc_indicator_label),
-            AirDot::color_for_thresholds(
-              id(voc).state,
-              AirDot::onboarding::load_air_quality_status_thresholds(AirDot::AirQualityMetric::VOC)));
-          AirDot::set_text_color(
-            id(air_quality_summary_pm10_indicator_label),
-            AirDot::color_for_thresholds(
-              id(pm10).state,
-              AirDot::onboarding::load_air_quality_status_thresholds(AirDot::AirQualityMetric::PM10)));
-          AirDot::set_text_color(
-            id(air_quality_summary_nox_indicator_label),
-            AirDot::color_for_thresholds(
-              id(nox).state,
-              AirDot::onboarding::load_air_quality_status_thresholds(AirDot::AirQualityMetric::NOX)));
+          auto reading = [&](AirDot::AirQualityMetric metric, float raw,
+                             const char *name, const char *unit, bool particulate) {
+            const float value = AirDot::sanitized_air_quality_metric_value(metric, raw);
+            return AirDot::indoor::Reading{name, unit, value,
+                AirDot::threshold_level(value, AirDot::onboarding::load_air_quality_status_thresholds(metric)), particulate};
+          };
+          const std::array<AirDot::indoor::Reading, 5> readings{{
+            reading(AirDot::AirQualityMetric::PM25, id(pm25).state, "PM2.5", "µg/m³", true),
+            reading(AirDot::AirQualityMetric::CO2, id(co2).state, "CO₂", "ppm", false),
+            reading(AirDot::AirQualityMetric::VOC, id(voc).state, "VOC", "Index", false),
+            reading(AirDot::AirQualityMetric::PM10, id(pm10).state, "PM10", "µg/m³", true),
+            reading(AirDot::AirQualityMetric::NOX, id(nox).state, "NOx", "Index", false)
+          }};
+          AirDot::indoor::refresh_attention(id(air_quality_summary_attention),
+              AirDot::indoor::select_attention(readings, warmup_active),
+              {id(ui_font_summary_name)->get_lv_font(), id(ui_font_summary_value)->get_lv_font(),
+               id(ui_font_summary_compact_name)->get_lv_font(), id(ui_font_summary_compact_value)->get_lv_font(),
+               id(ui_font_summary_value_unit)->get_lv_font()});
+          lv_obj_set_style_text_font(id(temp_current_value_label), id(ui_font_temperature_detail), LV_PART_MAIN);
+          lv_obj_set_style_text_font(id(temp_unit_label), id(ui_font_summary_header), LV_PART_MAIN);
 
       - script.execute: ui_update_hazard_focus
 

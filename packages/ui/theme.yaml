@@ -50,11 +50,7 @@ script:
           set_text(id(air_quality_summary_pressure_unit_label));
           set_text(id(air_quality_summary_status_label));
           set_text(id(air_quality_summary_action_label));
-          set_text(id(air_quality_summary_pm25_text_label));
-          set_text(id(air_quality_summary_co2_text_label));
-          set_text(id(air_quality_summary_voc_text_label));
-          set_text(id(air_quality_summary_pm10_text_label));
-          set_text(id(air_quality_summary_nox_text_label));
+          AirDot::indoor::set_attention_foreground(text);
 
           set_background(id(time_page));
           set_text(id(time_page_connection_label));

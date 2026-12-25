@@ -49,3 +49,53 @@ font:
     id: ui_font_summary_unit
     size: 26
     glyphs: "CFHPaghin%°"
+
+  # Dedicated Indoor fonts; other pages keep their existing type sizes.
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_temperature
+    size: 80
+    glyphs: "-.0123456789"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_temperature_unit
+    size: 40
+    glyphs: "°CF"
+  - file: "gfonts://Roboto"
+    id: ui_font_temperature_detail
+    size: 64
+    glyphs: "-.0123456789"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_header
+    size: 32
+    glyphs: &summary_text_glyphs " -,'.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÂĂÄÉÍÎÓÖŐȘȚÚÜŰČĚŘŠáâăäéîíóöőșțúüűčěňřšťůýžèûÛ’●₂₅₀µ³%°"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_secondary
+    size: 32
+    glyphs: "-.0123456789"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_status
+    size: 32
+    glyphs: " -0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂĂÄÉÍÎÓÖŐȘȚÚÜŰŠ"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_action
+    size: 20
+    glyphs: *summary_text_glyphs
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_name
+    size: 32
+    glyphs: "CO₂PM2.510NxV"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_value
+    size: 36
+    glyphs: "-.0123456789"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_compact_name
+    size: 28
+    glyphs: "CO₂PM2.510NxV"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_compact_value
+    size: 30
+    glyphs: "-.0123456789"
+  - file: "gfonts://Roboto"
+    id: ui_font_summary_value_unit
+    size: 20
+    glyphs: "µg/m³pIndex"

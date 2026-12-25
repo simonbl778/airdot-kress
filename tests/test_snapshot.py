@@ -275,13 +275,27 @@ class PolicyTests(unittest.TestCase):
             rows = subprocess.check_output([str(path / 'test')], text=True).splitlines()
             self.assertEqual(rows, ['999:0:0', '1000:1:0', '1499:1:0', '1500:1:0', '2499:1:0', '2500:1:1'])
         settings = json.loads((ROOT / 'kress/upstream.json').read_text())
-        self.assertEqual(settings['custom_version'], 'v1.5.11-rk.2')
+        version = yaml.safe_load((ROOT / 'substitutions.yaml').read_text())['device_firmware_version']
+        self.assertEqual(settings['custom_version'], version)
 
     def test_device_preferences_sensor_classification_and_alarm_source_are_preserved(self):
         settings = json.loads((ROOT / 'kress/upstream.json').read_text())
         for path in ['includes/airdot/setup/setup_settings.h',
                      'includes/airdot/air_quality/classification.h',
-                     'packages/ui/sound_alerts.yaml', 'packages/features/air_quality.yaml',
+                     'packages/ui/sound_alerts.yaml',
                      'components/ltr303als/ltr303als.cpp']:
             original = subprocess.check_output(['git', '-C', str(ROOT), 'show', settings['base_commit'] + ':' + path])
             self.assertEqual((ROOT / path).read_bytes(), original, path)
+
+        # The Indoor layout changes this feature file, but its entire native
+        # audio decision and timing block must remain byte-equivalent after
+        # normalizing line endings.
+        feature = 'packages/features/air_quality.yaml'
+        original = subprocess.check_output(['git', '-C', str(ROOT), 'show',
+            settings['base_commit'] + ':' + feature], text=True)
+        current = (ROOT / feature).read_text()
+        start = 'const bool setup_or_onboarding_active ='
+        old_end = 'AirDot::set_text_color(\n            id(air_quality_summary_pm25_indicator_label)'
+        native_audio = original[original.index(start):original.index(old_end)].strip()
+        updated_audio = current[current.index(start):current.index('auto reading =')].strip()
+        self.assertEqual(updated_audio, native_audio)
