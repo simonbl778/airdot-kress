@@ -51,31 +51,18 @@ api:
                 return !AirDot::onboarding::setup_or_onboarding_active(
                     id(setup_ap_active), id(setup_portal_active), id(onboarding_ui_active));
             then:
-              - script.stop: ui_snapshot_restore_display_bandwidth
               - lambda: |-
-                  if (AirDot::snapshot_alert::request_running())
+                  // Keep the current overlay while the next JPEG loads.
+                  // A failed/busy request must not uncover the underlying page.
+                  const bool started = AirDot::snapshot_alert::start_snapshot_request(
+                      image_url, duration_seconds, sound_enabled);
+                  if (!started)
                     return;
 
+                  id(ui_snapshot_restore_display_bandwidth).stop();
                   id(display_panel).set_low_bandwidth_mode(true);
                   if (lv_screen_active() != nullptr)
                     lv_obj_invalidate(lv_screen_active());
-
-                  id(ui_alert_active) = 0;
-                  id(ui_alert_until_ms) = 0;
-                  id(ui_alert_title).clear();
-                  id(ui_alert_message).clear();
-                  id(ui_alert_text_color) = 0;
-                  id(ui_alert_text_color_set) = 0;
-                  AirDot::snapshot_alert::clear_active_snapshot(id(modal_overlay_snapshot_container));
-                  lv_obj_clear_flag(id(modal_overlay_content_stack), LV_OBJ_FLAG_HIDDEN);
-                  lv_obj_add_flag(id(modal_overlay_layer), LV_OBJ_FLAG_HIDDEN);
-                  const bool started = AirDot::snapshot_alert::start_snapshot_request(
-                      image_url, duration_seconds, sound_enabled);
-                  if (!started) {
-                    id(display_panel).set_low_bandwidth_mode(false);
-                    if (lv_screen_active() != nullptr)
-                      lv_obj_invalidate(lv_screen_active());
-                  }
 
     - action: clear_snapshot_alert
       then:

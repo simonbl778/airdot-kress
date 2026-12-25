@@ -26,6 +26,9 @@
 #include <cstring>
 #include <string>
 #include <lvgl.h>
+#ifdef USE_ESP32
+#include <src/misc/cache/instance/lv_image_cache.h>
+#endif
 
 namespace AirDot::snapshot_alert {
 
@@ -753,8 +756,11 @@ inline void clear_active_snapshot(lv_obj_t *container) {
   snapshot_task_started_ms_().store(0, std::memory_order_release);
   snapshot_task_state_().store(SNAPSHOT_TASK_IDLE, std::memory_order_release);
   lv_obj_t *image = ensure_snapshot_widget_(container);
-  if (image != nullptr)
+  if (image != nullptr) {
+    if (active_snapshot_().pixels != nullptr)
+      lv_image_cache_drop(&active_snapshot_().dsc);
     ::lv_image_set_src(image, static_cast<const void *>(nullptr));
+  }
   if (container != nullptr)
     lv_obj_add_flag(container, LV_OBJ_FLAG_HIDDEN);
   free_snapshot_image_(active_snapshot_());
@@ -797,7 +803,12 @@ inline int consume_snapshot_result(lv_obj_t *container, uint16_t &duration_secon
     return -1;
   }
 
-  clear_active_snapshot(container);
+  // Called on the LVGL/main loop: keep the old frame bound until the new
+  // frame is complete. Drop cached pixels/header before reusing the descriptor.
+  // Never hide the image/container between two camera frames.
+  SnapshotImage previous = active_snapshot_();
+  if (previous.pixels != nullptr)
+    lv_image_cache_drop(&active_snapshot_().dsc);
   active_snapshot_() = snapshot;
   duration_seconds = active_snapshot_().duration_seconds;
   sound_enabled = active_snapshot_().sound_enabled;
@@ -806,6 +817,8 @@ inline int consume_snapshot_result(lv_obj_t *container, uint16_t &duration_secon
   lv_obj_center(image);
   if (container != nullptr)
     lv_obj_clear_flag(container, LV_OBJ_FLAG_HIDDEN);
+  // LVGL now points at the replacement; only now release the previous pixels.
+  free_snapshot_image_(previous);
   snapshot_task_started_ms_().store(0, std::memory_order_release);
   snapshot_task_state_().store(SNAPSHOT_TASK_IDLE, std::memory_order_release);
   return 1;

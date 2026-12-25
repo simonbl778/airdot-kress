@@ -61,7 +61,7 @@ script:
             value = AirDot::sanitized_air_quality_metric_value(air_quality_metric, value);
             const int metric_level = AirDot::threshold_level(
               value, AirDot::onboarding::load_air_quality_status_thresholds(air_quality_metric));
-            if (AirDot::air_quality_alert_active(metric_level)) {
+            if (metric_level >= 2) {  // RaspiKress: focus from POOR; audio remains CRITICAL.
               alert_count++;
               active_metrics[active_count++] = metric;
             }

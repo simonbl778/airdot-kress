@@ -65,8 +65,8 @@ setup_page:
   audio_alerts_title: Tonwarnungen
   audio_alerts_description: Spiele einen Warnton ab, wenn eine Messung einen kritischen Wert erreicht.
 
-  hazard_focus_title: Fokus bei kritischen Werten
-  hazard_focus_description: Zeige automatisch die Grafik des Sensors mit dem höchsten Risikoniveau.
+  hazard_focus_title: Fokus ab schlechten Werten
+  hazard_focus_description: Zeige bei schlechter, ungesunder oder kritischer Luftqualität automatisch die betroffenen Messwertseiten.
 
   firmware_title: Firmware-Update
   firmware_note: Wähle eine OTA .bin-Datei für das AirDot Firmware-Update.

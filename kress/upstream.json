@@ -1,0 +1,28 @@
+{
+  "repository": "sensy-one/AirDot",
+  "base_tag": "v1.5.11",
+  "base_commit": "b3c34f31861401dddec96ff7a420516fe7052309",
+  "custom_version": "v1.5.11-rk.2",
+  "update_policy": "manual_review_and_manual_ota_only",
+  "protected_paths": [
+    "AirDot.yaml",
+    "substitutions.yaml",
+    "packages/core/api.yaml",
+    "packages/core/ota.yaml",
+    "packages/core/platform.yaml",
+    "packages/core/wifi.yaml",
+    "packages/features/setup_portal.yaml",
+    "packages/ui/hazard_focus.yaml",
+    "packages/ui/sound_alerts.yaml",
+    "packages/features/air_quality.yaml",
+    "packages/integrations/firmware_update.yaml",
+    "includes/airdot/ui/snapshot_alert.h",
+    "includes/airdot/air_quality/classification.h",
+    "includes/airdot/setup/setup_settings.h",
+    "includes/airdot/network/weather_radar_data.h",
+    "i18n/de.yaml",
+    "i18n/en.yaml",
+    "includes/airdot/generated/i18n_texts.h",
+    "scripts/patch_esphome_network_backends.py"
+  ]
+}

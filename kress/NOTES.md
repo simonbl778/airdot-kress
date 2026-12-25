@@ -1,0 +1,121 @@
+# AirDot Kress: Entscheidungen und geprüfte Grenzen
+
+Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Stand **v1.5.11-rk.2**,
+originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
+`upstream.json` festgehaltenen Commit. Keine Firmware am Hausgerät installiert.
+
+## Bildfolge ohne Wechsel zur Innen-Seite
+
+Der Nutzer berichtet, dass zwischen den Kameraaufnahmen immer wieder die
+Innen-Seite sichtbar wird. Die Herstellerquelle erklärt dies: Die API-Aktion
+entfernt vor jedem Download das aktive Bild und blendet das Overlay aus.
+Außerdem schließt der Fehlerpfad die Anzeige bei einem fehlgeschlagenen Bild.
+
+Der eigene Stand lädt und dekodiert zunächst das neue JPEG, während das alte
+Bild sichtbar bleibt. Erst der Haupt-/LVGL-Loop tauscht den Bildinhalt aus.
+Der Bild- und Headercache wird vor Wiederverwendung des Deskriptors verworfen;
+der alte Pixelpuffer wird erst nach dem Binden des neuen Bildes freigegeben.
+Kein Ausblenden des Widgets/Overlays zwischen den Frames.
+
+Ungültige, beschäftigte oder fehlgeschlagene Anfragen verändern das sichtbare
+Bild nicht. Ein Fehler verlängert die bestehende Anzeigezeit nicht. Explizites
+Schließen, das Erreichen der Ablaufzeit oder das Öffnen des Setups beendet die
+Einblendung weiterhin. Generationen verhindern, dass ein überholter Download
+nach dem Schließen wieder sichtbar wird. Es läuft höchstens eine aktive
+Anfrage; weitere Aufrufe währenddessen werden übersprungen.
+
+Die bestehende HA-Sequenz aus RaspiKress bleibt zuständig: zwei Minuten,
+etwa alle fünf Sekunden ein Bild. Ausschnitt und Auswahl des größten Motivs
+der letzten Minute bleiben beim vorhandenen Pi-Bilddienst. Das ist eine
+JPEG-Bildfolge, kein Video und keine neue semantische Personenerkennung.
+Bei einem erfolgreichen Frame wird die von HA übergebene verbleibende Zeit
+verwendet; Netzwerk-/Dekodierlaufzeit kann das sichtbare Ende etwas verschieben.
+
+Zusätzlich zum neuen/dekodierten Bild wird während des Ladens ein bisheriger
+480×480-RGB565-Frame gehalten, also höchstens etwa 450 KiB für diesen Puffer.
+RAM-Bedarf, Anzeigeverhalten und längere Laufzeit auf dem echten AirDot sind
+nach dem manuellen Update noch vor Ort zu prüfen.
+
+## Warnregeln aus dem vorherigen Auftrag
+
+- Normalanzeige: die im Gerät gespeicherte Seitenwahl; für die gewünschte
+  Innenübersicht dort nur Übersicht im automatischen Wechsel auswählen.
+- Fokus ab SCHLECHT/Orange (Stufe 2), auch bei UNGESUND/Rot (Stufe 3).
+- Akustische Luftqualitätswarnung weiterhin erst KRITISCH/Pink (Stufe 4).
+- Fokus und Tonwarnungen im Geräte-Setup einschalten und speichern.
+- Sensorbewertung, Grenzwerte, Kalibrierung, Preference-Schlüssel und native
+  ESPHome-Aktionsnamen bleiben erhalten. Kamera-Overlay liegt über dem Fokus.
+
+## Bewusst manuelle Firmwarepflege
+
+Die Herstellerbasis prüft automatisch alle sechs Stunden auf neue Releases;
+eine Installation erfolgt laut Hersteller erst nach Bestätigung. Für den
+eigenen Stand sind sowohl diese Update-Entität als auch ihr Manifest-Verweis
+und der HTTP-Download-OTA-Weg entfernt. Der lokale Web-Dateiupload und das
+bewusst gestartete ESPHome-OTA bleiben erhalten. Es gibt keinen Zeitplan,
+automatischen Hersteller-Merge oder automatischen Geräte-Upload.
+
+Manuelle Prüfung auf dem Entwicklungsrechner:
+
+```bash
+python3 tools/check_upstream.py
+# Optional einen Bericht in eine selbst gewählte Datei schreiben:
+python3 tools/check_upstream.py --json > upstream-review.json
+```
+
+Das Werkzeug liest ausschließlich die offizielle stabile Veröffentlichung,
+deren Vergleich zur eigenen Basis und einen lokalen Git-Diff. Es verändert
+keine Git-Refs oder Geräte. Die Liste betroffener eigener Bereiche ist eine
+Prüfhilfe, keine automatische Zusage zur Merge-Sicherheit.
+
+Am 25.12.2026 ist offiziell **v1.5.12** veröffentlicht: zusätzliche, ab Werk
+deaktivierte lokale Sensor-HTTP-API `/api/v1/sensors`. Noch nicht übernommen.
+Diese Funktion ist für die beauftragte Kamera-/Update-Korrektur nicht nötig.
+Vor einer Übernahme insbesondere Setup, Preferences, Snapshot-Aktionen,
+Netzwerkhook, Warnfokus, Sensorgrenzen und OTA-Wege vergleichen. Eigene Version
+und Basis erst nach bewusster Übernahme ändern, dann Tests und kompletten
+Build ausführen. Geräteupdate bleibt ein eigener manueller Schritt.
+
+## Build und Installation
+
+Am 25.12.2026 vollständig gebaut und als ESP32-S3-OTA-Image geprüft:
+**1.777.744 Bytes**, SHA-256
+`be766606c2fbdbb44d78d7220324c6a24d530c142c6afe226f8e20b9504f0f6e`.
+18 Tests bestanden; tatsächliche UI-Funktionen mit instrumentierten
+LVGL-/Heap-Ersatzfunktionen, AddressSanitizer und UndefinedBehaviorSanitizer
+geprüft, zusätzlich klassifikationsbasierte CO₂-Grenzfälle und unveränderte
+Preference-/Sensor-/Alarmquellen. OTA-Prüfsumme und Validierungshash gültig;
+der Hersteller-Netzwerkhook läuft, Hersteller-Updatekomponente und HTTP-
+Download-OTA fehlen im erzeugten Programm. Details in `build-info.json`.
+Der Bildcache-Header wird ausdrücklich eingebunden, wie LVGL 9.5.0 es benötigt.
+**Kein Upload und noch keine Funktionsbestätigung am Hausgerät.**
+
+Python 3.12–3.14, Abhängigkeiten aus `requirements-build.lock`, ESPHome
+2026.7.0 und ausdrücklich **PlatformIO** verwenden. Der Hersteller-
+Netzwerkhook wird vom nativen ESP-IDF-Bauweg nicht ausgeführt.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r kress/requirements-build.lock
+.venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v
+ESPHOME_DEFAULT_COMPILE_PROCESS_LIMIT=3 .venv/bin/esphome --toolchain platformio compile AirDot.yaml
+```
+
+Der Build führt keinen Upload aus. Build-Ergebnis und Prüfsumme getrennt
+protokollieren. Die zusätzlich im veröffentlichten Herstellerquelltext
+fehlende Öffnung `struct RadarLayout {` ist wie in rk.1 ergänzt; bestehende
+Layoutberechnung unverändert. Herstellerlizenz in `LICENSE.txt` erhalten.
+
+Die `.firmware.ota.bin` nur im lokalen Geräte-Setup manuell auswählen.
+Keine Factory-Datei oder Speicherlöschung verwenden. Bestehende Geräte-
+Einstellungen sollen durch dieselben Preference-Schlüssel erhalten bleiben;
+dies ist kein ausgelesenes Einstellungsbackup. Kein HA-/Pi-Neustart nötig.
+Rückweg ist ein manueller OTA-Upload eines zuvor geprüften Stands.
+
+## Herkunft und allgemeines Hauswissen
+
+Hersteller: [SENSY-ONE/AirDot](https://github.com/sensy-one/AirDot), private
+Änderungen ausschließlich auf Originalhardware gemäß `LICENSE.txt`.
+Allgemeine Hausdaten, Messwert-Erklärung und laufende HA-/Pi-Einrichtung:
+[RaspiKress-Hauswissen](https://github.com/simonbl778/raspikress/blob/main/docs/hauswissen.md#airdot-raumluft-und-display).
+Hier keine Zugangsdaten, echten Kamerabilder oder zweite Hauswissenssammlung.

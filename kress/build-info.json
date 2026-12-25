@@ -1,0 +1,69 @@
+{
+  "firmware_version": "v1.5.11-rk.2",
+  "build_status": "success",
+  "source": {
+    "upstream": "https://github.com/sensy-one/AirDot",
+    "base_tag": "v1.5.11",
+    "base_commit": "b3c34f31861401dddec96ff7a420516fe7052309",
+    "firmware_diff_sha256": "acc9d611549ab6dafd97c60c7e6b1baf617f610081645cb5234afb0a691e534e",
+    "modified_firmware_files": [
+      "AirDot.yaml",
+      "i18n/de.yaml",
+      "i18n/en.yaml",
+      "includes/airdot/generated/i18n_texts.h",
+      "includes/airdot/network/weather_radar_data.h",
+      "includes/airdot/ui/snapshot_alert.h",
+      "packages/core/api.yaml",
+      "packages/core/ota.yaml",
+      "packages/features/setup_portal.yaml",
+      "packages/integrations/firmware_update.yaml",
+      "packages/ui/hazard_focus.yaml",
+      "substitutions.yaml"
+    ]
+  },
+  "tools": {
+    "esphome": "2026.7.0",
+    "toolchain": "platformio",
+    "esp_idf": "5.5.4",
+    "python": "3.12.14",
+    "parallel_jobs": 3
+  },
+  "target": {
+    "chip": "ESP32-S3",
+    "flash_size_bytes": 16777216,
+    "ota_partition_bytes": 8126464
+  },
+  "build": {
+    "config_hash": 2924133427,
+    "build_time": 1798202395,
+    "build_time_str": "2026-12-25 12:39:55 +0000",
+    "esphome_version": "2026.7.0"
+  },
+  "artifact": {
+    "filename": "AirDot-Kress-v1.5.11-rk.2.firmware.ota.bin",
+    "size_bytes": 1777744,
+    "sha256": "be766606c2fbdbb44d78d7220324c6a24d530c142c6afe226f8e20b9504f0f6e",
+    "stored_in_git": false
+  },
+  "checks": {
+    "unit_tests_passed": 18,
+    "ui_memory_checks": "AddressSanitizer and UndefinedBehaviorSanitizer",
+    "image_checksum": "valid",
+    "image_validation_hash": "valid",
+    "manufacturer_update_component_absent": true,
+    "http_download_ota_absent": true,
+    "vendor_native_api_patch_present": true,
+    "custom_device_ca_bundle": false
+  },
+  "behavior": {
+    "visual_focus_from_level": 2,
+    "audible_alert_from_level": 4,
+    "keep_visible_frame_during_refresh": true,
+    "failed_refresh_preserves_frame_and_deadline": true,
+    "manufacturer_update_policy": "manual_review_only",
+    "local_file_ota": true,
+    "device_preferences_reset": false
+  },
+  "device_status": "not_uploaded; hardware display and RAM use unverified",
+  "github_status": "repository_creation_blocked_by_integration_permission; target URL not yet supplied"
+}

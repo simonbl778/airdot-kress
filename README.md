@@ -1,8 +1,26 @@
+# AirDot Kress – persönliche Firmware
+
+Eigener Stand **v1.5.11-rk.2** für originale SENSY-ONE-AirDots:
+Kamerabilder ohne Rücksprung zur Innen-Seite aktualisieren, Fokus ab
+SCHLECHT und Luftqualitätswarnton erst bei KRITISCH. Firmwarepflege
+bewusst manuell; kein automatischer Hersteller-Updatecheck oder OTA-Download.
+
+[Eigene Änderungen, Build, Prüfung und Updateablauf](kress/NOTES.md) ·
+[Herstellerbasis und geschützte Bereiche](kress/upstream.json) ·
+[Arbeitsregeln für spätere KI-/Modellwechsel](AGENTS.md)
+
+Vorbereitung auf Nutzerauftrag vom 25.12.2026. **Noch nicht am Hausgerät
+installiert oder vor Ort geprüft.** Die nachfolgende Herstelleranleitung
+beschreibt teilweise Funktionen der unveränderten Herstellerfirmware.
+Für Updates dieses persönlichen Stands gilt ausschließlich `kress/NOTES.md`.
+
+---
+
 <a href="https://sensy-one.com/products/airdot-white"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg"><img alt="Sensy-One" src=".github/logo-light.svg" height="40"></picture></a>
 
 # AirDot
 
-[![Firmware](https://img.shields.io/github/v/release/sensy-one/AirDot?style=for-the-badge&label=firmware&color=2EA44F)](https://github.com/sensy-one/AirDot/releases/latest) [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-ESPHome%20%7C%20MQTT-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)](#get-started) [![Homey Pro](https://img.shields.io/badge/Homey%20Pro-app-7B61FF?style=for-the-badge)](https://homey.app/a/com.sensy-one/) [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2FTB78Wprn66%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2&style=for-the-badge)](https://discord.com/invite/TB78Wprn66)
+[![Firmware](https://img.shields.io/github/v/release/sensy-one/AirDot?style=for-the-badge&label=official%20firmware&color=2EA44F)](https://github.com/sensy-one/AirDot/releases/latest) [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-ESPHome%20%7C%20MQTT-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)](#get-started) [![Homey Pro](https://img.shields.io/badge/Homey%20Pro-app-7B61FF?style=for-the-badge)](https://homey.app/a/com.sensy-one/) [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2FTB78Wprn66%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2&style=for-the-badge)](https://discord.com/invite/TB78Wprn66)
 
 ## Welcome
 
@@ -93,48 +111,33 @@ AirDot publishes on the standard ESPHome topics, `<prefix>/<component>/<name>/st
 
 </details>
 
-## Firmware updates
+## Firmware updates – manual for AirDot Kress
 
-> [!WARNING]
-> Keep the AirDot powered until it has restarted on the new firmware.
+This personal firmware has **no scheduled release check, manufacturer update
+entity or HTTP firmware-download OTA**. The official firmware previously
+checked every six hours and installed only after confirmation.
 
-New firmware is published on the [Releases page](https://github.com/sensy-one/AirDot/releases).
+Check official releases deliberately on the development computer:
 
-### Update in Home Assistant
+```bash
+python3 tools/check_upstream.py
+```
 
-AirDot checks GitHub for a new release every 6 hours, so it needs internet access.
+Read the report and compare official changes with our snapshot, warning,
+settings and networking changes before deciding whether to merge. The tool
+never merges or installs firmware. The official
+[release page](https://github.com/sensy-one/AirDot/releases) is a reference,
+not an automatic update source for this device.
 
-1. When an update is available, Home Assistant shows it under **Settings > Updates** and on the device page as **Firmware Update**.
-2. Select the update and then **Install**. Nothing is installed until you do.
-3. Wait until AirDot restarts. **Firmware Update** on the device page now shows the new version. The screen turns off during the update.
+After an accepted source update, run the tests and a complete build described
+in [our notes](kress/NOTES.md), verify the OTA image and its checksum, then
+upload that reviewed `.firmware.ota.bin` manually in the local setup page.
+Hold the action button for about one second to open setup, then choose the
+address shown by the device. Keep power connected until the update completes.
+Normal OTA preserves the existing preference keys; it is not a settings backup.
 
-### Other ways to update
-
-<details>
-<summary>Optional: Update by hand from the setup page</summary>
-
-1. Read the release notes and download the file ending in `.firmware.ota.bin` from the [latest release](https://github.com/sensy-one/AirDot/releases/latest).
-2. Open AirDot setup: hold the action button for about 1 second and open the address shown on the display. Without Wi-Fi, join the `airdot-` network and open `http://192.168.4.1` in your browser.
-3. Under **Firmware update**, select **Choose firmware file** and choose the `.firmware.ota.bin` file.
-4. Select **Update firmware**.
-5. Wait until the page shows **Update successful** and AirDot restarts.
-
-</details>
-
-<details>
-<summary>Optional: Recover or update over USB</summary>
-
-Use this if AirDot no longer starts or cannot be reached over Wi-Fi.
-
-1. Download the file ending in `.firmware.factory.bin` from the [latest release](https://github.com/sensy-one/AirDot/releases/latest).
-2. Connect AirDot to your computer with a USB-C data cable. Some cables only charge.
-3. Open [ESPHome Web](https://web.esphome.io/) in Chrome or Edge, select **Connect** and choose the serial port of AirDot.
-4. Select **Install**, choose the `.firmware.factory.bin` file and wait until it finishes.
-5. Disconnect the USB-C data cable and connect AirDot to its 5 V USB-C power supply again. If AirDot starts at **Choose language**, follow [Get started](#get-started) again from step 1.
-
-You do not need an ESPHome setup for this. ESPHome Web is only used to write the file.
-
-</details>
+An official image replaces our custom behavior. Factory/USB recovery is a
+separate recovery operation; do not erase the device for a normal OTA update.
 
 ---
 

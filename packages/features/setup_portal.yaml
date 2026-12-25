@@ -809,7 +809,9 @@ interval:
                   id(modal_overlay_snapshot_container), snapshot_duration_seconds,
                   snapshot_sound_enabled);
           if (snapshot_result < 0) {
-            id(ui_hide_display_alert).execute();
+            // Preserve the last good image and its existing display deadline.
+            // A failed refresh must not expose the Indoor page or extend the alert.
+            id(ui_snapshot_restore_display_bandwidth).execute();
             return;
           }
           if (snapshot_result != 1)
