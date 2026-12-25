@@ -8,12 +8,14 @@ Unsere festgehaltene Basis ist
 [v1.5.11, Commit b3c34f3](https://github.com/sensy-one/AirDot/tree/b3c34f31861401dddec96ff7a420516fe7052309).
 
 - [Unsere aktuellen Änderungen gegenüber der Herstellerbasis](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...main)
-- [Vergleich des geprüften Firmwarestands v1.5.11-rk.2](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.2)
+- [Vergleich des vorbereiteten Firmwarestands v1.5.11-rk.3](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.3)
 - [Offizielle Hersteller-Releases und Änderungsbeschreibungen](https://github.com/sensy-one/AirDot/releases)
 
-Eigener Stand **v1.5.11-rk.2** für originale SENSY-ONE-AirDots:
-Kamerabilder ohne Rücksprung zur Innen-Seite aktualisieren, Fokus ab
-SCHLECHT und Luftqualitätswarnton erst bei KRITISCH. Firmwarepflege
+Eigener Stand **v1.5.11-rk.3** für originale SENSY-ONE-AirDots:
+Innenübersicht mit großer Temperatur, größeren Ampelpunkten und Messzahlen
+für auffällige Luftwerte; grüne Luftwerte blenden sich aus. Kamerabilder ohne
+Rücksprung zur Innen-Seite aktualisieren, Fokus ab SCHLECHT und
+Luftqualitätswarnton erst bei KRITISCH. Firmwarepflege
 bewusst manuell; kein automatischer Hersteller-Updatecheck oder OTA-Download.
 
 [Eigene Änderungen, Build, Prüfung und Updateablauf](kress/NOTES.md) ·
@@ -21,8 +23,10 @@ bewusst manuell; kein automatischer Hersteller-Updatecheck oder OTA-Download.
 [Arbeitsregeln für spätere KI-/Modellwechsel](AGENTS.md)
 
 Vorbereitung auf Nutzerauftrag vom 25.12.2026. **Nutzerfoto um 20:15 bestätigt
-die gestartete Version v1.5.11-rk.2 am Hausgerät. Kamerawechsel und Warnfunktionen
-sind noch im Betrieb zu prüfen.** Die nachfolgende Herstelleranleitung
+v1.5.11-rk.2 am Hausgerät. rk.3 ist ein separat bereitzustellendes manuelles
+OTA-Update; die neue Darstellung ist noch am echten Gerät zu prüfen.**
+Details und Layout-Vorschau-Werkzeug stehen in den eigenen Notizen.
+Die nachfolgende Herstelleranleitung
 beschreibt teilweise Funktionen der unveränderten Herstellerfirmware.
 Für Updates dieses persönlichen Stands gilt ausschließlich `kress/NOTES.md`.
 

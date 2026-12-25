@@ -1,10 +1,77 @@
 # AirDot Kress: Entscheidungen und geprüfte Grenzen
 
-Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Stand **v1.5.11-rk.2**,
+Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Quellstand **v1.5.11-rk.3**,
 originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
 `upstream.json` festgehaltenen Commit. Das spätere Nutzerfoto um **20:15**
 bestätigt **v1.5.11-rk.2** auf der geöffneten Geräteseite. Installierter und
-gestarteter Stand damit durch Nutzerbeleg bestätigt; Funktionsprüfung offen.
+gestarteter rk.2-Stand damit durch Nutzerbeleg bestätigt. Die neue rk.3-
+Darstellung ist für manuellen OTA-Upload vorbereitet; Gerätetest offen.
+
+## Größere Innenübersicht ab rk.3
+
+Der Nutzer empfindet Text und Ampelpunkte als zu klein. Gewünscht sind eine
+große Temperatur, größere auffällige Luftwerte, ausgeblendete grüne Werte
+und ein kleinerer Gesamtstatus wie „MÄSSIG“.
+
+- Temperatur auf der Innenübersicht: Schriftgröße **80 statt 26**, mit einer
+  Nachkommastelle; Einheit 40. Temperatur auf ihrer Verlaufsseite: aktueller
+  Messwert **64 statt 48**, Einheit 32.
+- Innen-Titel, Feuchte und Druck: 32. Gesamtstatus: **32 statt 52**, Handlungstext
+  20. Dadurch bleiben Temperatur und konkrete Messwerte im Vordergrund.
+- PM2.5, CO₂, VOC, PM10 und NOx erhalten zusätzlich zur Farbe die Messzahl und
+  Einheit. Nur GUT/Stufe 0 wird ausgeblendet. Ab MÄSSIG/Gelb/Stufe 1 sichtbar;
+  höchste Stufe zuerst, Gleichstände in ursprünglicher Reihenfolge.
+- Ampelpunkte sind echte **26-Pixel-Kreise**. Bis drei auffällige Werte stehen
+  in großen Zeilen (Name 32, Zahl 36). Vier oder fünf Werte nutzen zwei Spalten
+  (Name 28, Zahl 30), eine einzelne letzte Kachel steht mittig.
+- Unbekannte oder ungültige Messwerte bleiben neutral mit grauem Punkt und
+  `--` sichtbar; sie gelten nicht als grün. Während des Sensor-Warmups wird
+  die Liste noch nicht gezeigt. Wenn alles grün ist, bleibt der untere Teil
+  frei und der kleine Gesamtstatus GUT sichtbar.
+- Es bleiben dieselben fünf Luftwerte wie in der ursprünglichen Gesamtwertung;
+  PM1/PM4 sind weiter auf ihren eigenen Detailseiten. Bestehende Geräteprofile
+  und benutzerdefinierte Grenzwerte bestimmen weiterhin die Farben.
+
+Die Anzeige nutzt fünf einmal angelegte, wiederverwendete LVGL-Zeilen und
+behält auch den hellen Modus bei. Keine neuen Preference-Schlüssel und kein
+Zurücksetzen von Einstellungen. Kalibrierung, Messwertklassifikation,
+Alarm-/Schlummerlogik und Kameraüberlagerung bleiben erhalten. Das vollständige
+native Ton-Entscheidungsstück wird trotz der neuen Anzeige weiter gegen die
+Herstellerbasis geprüft. Warnfokus bleibt ab SCHLECHT, Ton erst bei KRITISCH.
+
+Öffentlich gibt es den [Display-Neugestaltungsvorschlag PR #34](https://github.com/sensy-one/AirDot/pull/34)
+beim Hersteller (geprüft am 25.12.2026: geschlossen, nicht gemergt). Das belegt
+Interesse an einer anderen Darstellung, keine verbreitete identische
+Beschwerde über die Schriftgröße. Die fremde Neugestaltung wurde nicht
+übernommen; rk.3 passt gezielt unsere bestehende Basis an.
+
+### Weitere Werte und später RaspiVogt/PV
+
+Der Nutzer möchte später eventuell PV-Werte von RaspiVogt anzeigen. Noch kein
+RaspiVogt-Zugriff, keine PV-Entity-IDs und keine neue HA-Automation eingerichtet.
+Die aktuelle Herstellerbasis bietet HA-Text- und Snapshot-Einblendungen, aber
+keine frei belegbaren dauerhaften PV-Felder auf der Innenübersicht. Für solche
+Felder braucht es eine bewusste Firmware-Erweiterung mit definierter Datenquelle,
+Einheiten und Kennzeichnung veralteter/fehlender Daten. Erzeugung, Netzbezug/
+Einspeisung und gegebenenfalls Akku sind mögliche spätere Felder, noch kein
+aktivierter Umfang. Die aktuelle rk.3 zeigt zusätzlich die Zahlen der vorhandenen
+Luftwerte; ein universeller PV-/HA-Feldeditor ist darin nicht enthalten.
+
+### Layout-Vorschau
+
+`tools/preview_indoor.py` rendert drei illustrative Zustände aus den tatsächlich
+generierten Firmware-Glyphen und dem C++-Auswahl-/Geometriemodell. Keine echten
+Hausmessungen, kein Geräte-Foto und kein Nachweis der realen Bildwiederholung.
+Nach Codegenerierung beziehungsweise Build:
+
+```bash
+.venv/bin/python tools/preview_indoor.py --output /tmp/AirDot-Innen-Vorschau.png
+```
+
+Tests prüfen alle **7.776** Kombinationen der fünf Messwertstufen einschließlich
+fehlender Werte, Sortierung und Warmup; außerdem Kreisrand, Überlappungen,
+Zahlenformatierung, native CO₂-Grenzen und Glyphen für alle acht vorhandenen
+Sprachen. Der vollständige Firmware-Build bleibt zusätzlich erforderlich.
 
 ## Nutzerbeleg zum OTA-Upload
 
@@ -39,8 +106,9 @@ Testversion separat im zugehörigen Chat bereitgestellt. Ein Git-Push oder Relea
 zum AirDot aus. Die ursprüngliche Repository-Anlage war mit dem verfügbaren
 GitHub-Zugang nicht möglich; die anschließende Nutzeranlage hat dies gelöst.
 
-Quellen sind auf `main` veröffentlicht; `v1.5.11-rk.2` markiert den geprüften
-Quellstand, `v1.5.11` die Herstellerbasis. Der zusätzliche Versuch, die fertige
+Quellen werden auf `main` gepflegt; `v1.5.11-rk.2` markiert den zuvor geprüften
+und durch Nutzerfoto installierten Quellstand, `v1.5.11` die Herstellerbasis.
+Der zusätzliche Versuch, die fertige rk.2-
 OTA-Datei als GitHub-Release-Anhang zu speichern, wurde von `uploads.github.com`
 mit **HTTP 401 Bad credentials** abgewiesen. Anschließend wurden keine Releases
 oder verbliebenen Entwürfe gefunden. Dies betrifft den Binär-Upload; Git-Push,
@@ -123,7 +191,7 @@ Verbindliche Herstellerreferenz ist
 [v1.5.11 / b3c34f3](https://github.com/sensy-one/AirDot/tree/b3c34f31861401dddec96ff7a420516fe7052309).
 Die gemeinsame Herstellerhistorie und die erhaltenen Tags ermöglichen direkt
 auf GitHub den [Vergleich unserer aktuellen Änderungen](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...main)
-und den [Vergleich des geprüften Firmwarestands](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.2).
+und den [Vergleich des neuen Firmwarestands](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.3).
 Diese Links sind in der README sichtbar hinterlegt. Neue offizielle
 [Releases](https://github.com/sensy-one/AirDot/releases) werden weiterhin
 bewusst manuell geprüft; die Referenz führt keine Übernahme aus.
@@ -158,7 +226,19 @@ Build ausführen. Geräteupdate bleibt ein eigener manueller Schritt.
 
 ## Build und Installation
 
-Am 25.12.2026 vollständig gebaut und als ESP32-S3-OTA-Image geprüft:
+Neuer Stand **rk.3**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
+PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
+**1.805.696 Bytes**, SHA-256
+`e48f59efafa47aa9d43bd5d2cf981cb3c1b6d3e53774220187a20fb91439a3e4`.
+Datei: `AirDot-Kress-v1.5.11-rk.3.firmware.ota.bin`.
+**23 Tests bestanden**, gültige Image-Prüfsumme und gültiger Validierungshash;
+passt in die 8.126.464-Byte-OTA-Partition. Hersteller-Netzwerkhook geprüft,
+kein automatischer Hersteller-Updater und kein HTTP-Download-OTA eingebunden.
+Statisch 64.536 Bytes RAM, Programm 1.805.295 Bytes Flash; das ist keine Messung
+des dynamischen Laufzeitheaps. Quellstand und weitere Builddaten in
+`build-info.json`. Noch nicht zum Gerät übertragen oder am Display geprüft.
+
+Vorheriger Stand **rk.2**, am 25.12.2026 vollständig gebaut und als ESP32-S3-OTA-Image geprüft:
 **1.777.744 Bytes**, SHA-256
 `be766606c2fbdbb44d78d7220324c6a24d530c142c6afe226f8e20b9504f0f6e`.
 18 Tests bestanden; tatsächliche UI-Funktionen mit instrumentierten
