@@ -8,9 +8,18 @@ Der Nutzer hat das private Repository
 [simonbl778/airdot-kress](https://github.com/simonbl778/airdot-kress) angelegt;
 Lese- und Schreibzugriff sind geprüft. Hier wird der Firmwarequellstand samt
 Tests und Buildnachweis gepflegt. Die geprüfte OTA-Datei wird als manuelle
-Testversion bereitgestellt. Ein Git-Push oder Release führt keinen Upload
+Testversion separat im zugehörigen Chat bereitgestellt. Ein Git-Push oder Release führt keinen Upload
 zum AirDot aus. Die ursprüngliche Repository-Anlage war mit dem verfügbaren
 GitHub-Zugang nicht möglich; die anschließende Nutzeranlage hat dies gelöst.
+
+Quellen sind auf `main` veröffentlicht; `v1.5.11-rk.2` markiert den geprüften
+Quellstand, `v1.5.11` die Herstellerbasis. Der zusätzliche Versuch, die fertige
+OTA-Datei als GitHub-Release-Anhang zu speichern, wurde von `uploads.github.com`
+mit **HTTP 401 Bad credentials** abgewiesen. Anschließend wurden keine Releases
+oder verbliebenen Entwürfe gefunden. Dies betrifft den Binär-Upload; Git-Push,
+Repository-Lesezugriff und Buildnachweis sind verifiziert. Datei und Prüfsumme
+sind im Chat vorhanden, ein neuer Build ist mit den unten dokumentierten
+Quellen und Abhängigkeiten möglich. Kein Geräteupdate ausgeführt.
 
 ## Bildfolge ohne Wechsel zur Innen-Seite
 
