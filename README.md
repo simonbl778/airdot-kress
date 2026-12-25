@@ -8,12 +8,14 @@ Unsere festgehaltene Basis ist
 [v1.5.11, Commit b3c34f3](https://github.com/sensy-one/AirDot/tree/b3c34f31861401dddec96ff7a420516fe7052309).
 
 - [Unsere aktuellen Änderungen gegenüber der Herstellerbasis](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...main)
-- [Vergleich des vorbereiteten Firmwarestands v1.5.11-rk.3](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.3)
+- [Vergleich des vorbereiteten Firmwarestands v1.5.11-rk.4](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.4)
 - [Offizielle Hersteller-Releases und Änderungsbeschreibungen](https://github.com/sensy-one/AirDot/releases)
 
-Eigener Stand **v1.5.11-rk.3** für originale SENSY-ONE-AirDots:
-Innenübersicht mit großer Temperatur, größeren Ampelpunkten und Messzahlen
-für auffällige Luftwerte; grüne Luftwerte blenden sich aus. Kamerabilder ohne
+Eigener Stand **v1.5.11-rk.4** für originale SENSY-ONE-AirDots:
+Innenübersicht mit farbigen Statussegmenten im Kreis. Bei guten Luftwerten
+große Raumtemperatur, Feuchte, Datum/Uhrzeit und optional eine PV-Batterie
+mit Prozentwert und Trend. Ab Gelb steht der schlechteste Luftwert mit Zahl
+und Verlauf in der Mitte; die äußeren Segmente bleiben sichtbar. Kamerabilder ohne
 Rücksprung zur Innen-Seite aktualisieren, Fokus ab SCHLECHT und
 Luftqualitätswarnton erst bei KRITISCH. Firmwarepflege
 bewusst manuell; kein automatischer Hersteller-Updatecheck oder OTA-Download.
@@ -23,9 +25,12 @@ bewusst manuell; kein automatischer Hersteller-Updatecheck oder OTA-Download.
 [Arbeitsregeln für spätere KI-/Modellwechsel](AGENTS.md)
 
 Vorbereitung auf Nutzerauftrag vom 25.12.2026. **Nutzerfoto um 20:15 bestätigt
-v1.5.11-rk.2 am Hausgerät. rk.3 ist ein separat bereitzustellendes manuelles
+v1.5.11-rk.2 am Hausgerät. rk.4 ist ein separat bereitzustellendes manuelles
 OTA-Update; die neue Darstellung ist noch am echten Gerät zu prüfen.**
 Details und Layout-Vorschau-Werkzeug stehen in den eigenen Notizen.
+Der Ring greift die Gestaltungsidee aus [aguilaairs PR #34](https://github.com/sensy-one/AirDot/pull/34)
+auf. Die optionale PV-Datenquelle ist noch nicht mit einer Hausanlage verbunden;
+Einrichtung und [HA-Beispiel](kress/pv-battery.example.yaml) stehen in den Notizen.
 Die nachfolgende Herstelleranleitung
 beschreibt teilweise Funktionen der unveränderten Herstellerfirmware.
 Für Updates dieses persönlichen Stands gilt ausschließlich `kress/NOTES.md`.

@@ -1,11 +1,11 @@
 {
-  "firmware_version": "v1.5.11-rk.3",
+  "firmware_version": "v1.5.11-rk.4",
   "build_status": "success",
   "source": {
     "upstream": "https://github.com/sensy-one/AirDot",
     "base_tag": "v1.5.11",
     "base_commit": "b3c34f31861401dddec96ff7a420516fe7052309",
-    "firmware_diff_sha256": "26c55641776c9c737bf5395ece99c32538e3be53e13c2550bbfc1d2fc7730c94",
+    "firmware_diff_sha256": "18e458f1f9cd96a3df0ed23609d9482754190ec933f77664cd9202a276fa8eed",
     "modified_firmware_files": [
       "AirDot.yaml",
       "i18n/de.yaml",
@@ -20,6 +20,9 @@
       "packages/core/ota.yaml",
       "packages/features/air_quality.yaml",
       "packages/features/setup_portal.yaml",
+      "packages/hardware/sen66_sensor.yaml",
+      "packages/hardware/spa06_sensor.yaml",
+      "packages/integrations/display_controls.yaml",
       "packages/integrations/firmware_update.yaml",
       "packages/ui/fonts.yaml",
       "packages/ui/hazard_focus.yaml",
@@ -28,7 +31,7 @@
       "ui/pages/air_quality_summary.yaml"
     ],
     "repository": "https://github.com/simonbl778/airdot-kress",
-    "firmware_source_commit": "a7fec8bd488f108332b429f990dc2a204c55c63a",
+    "firmware_source_commit": "3655ce5f88e81427e84cf6a68681c9c9ec7cd67a",
     "firmware_diff_scope": [
       "AirDot.yaml",
       "substitutions.yaml",
@@ -53,36 +56,31 @@
     "ota_partition_bytes": 8126464
   },
   "build": {
-    "config_hash": 3771236290,
-    "build_time": 1798232149,
-    "build_time_str": "2026-12-25 20:55:49 +0000",
+    "config_hash": 1895669419,
+    "build_time": 1798235636,
+    "build_time_str": "2026-12-25 21:53:56 +0000",
     "esphome_version": "2026.7.0"
   },
   "artifact": {
-    "filename": "AirDot-Kress-v1.5.11-rk.3.firmware.ota.bin",
-    "size_bytes": 1805696,
-    "sha256": "e48f59efafa47aa9d43bd5d2cf981cb3c1b6d3e53774220187a20fb91439a3e4",
+    "filename": "AirDot-Kress-v1.5.11-rk.4.firmware.ota.bin",
+    "size_bytes": 1814480,
+    "sha256": "68f638a12f4859fad38fdf0b3dae60dd952394461a0b08776f73fade52a08cac",
     "stored_in_git": false
   },
   "checks": {
-    "unit_tests_passed": 23,
-    "ui_memory_checks": "AddressSanitizer and UndefinedBehaviorSanitizer: snapshot UI and Indoor selection/model",
+    "unit_tests_passed": 34,
+    "ui_memory_checks": "AddressSanitizer and UndefinedBehaviorSanitizer: snapshot UI, Indoor model and actual ring-scene draw recorder",
     "image_checksum": "valid",
     "image_validation_hash": "valid",
     "manufacturer_update_component_absent": true,
     "http_download_ota_absent": true,
     "vendor_native_api_patch_present": true,
     "custom_device_ca_bundle": false,
-    "indoor_level_combinations": 7776,
-    "indoor_round_geometry_counts": [
-      1,
-      2,
-      3,
-      4,
-      5
-    ],
+    "indoor_level_combinations": 279936,
     "existing_languages_glyph_coverage": 8,
-    "layout_preview": "generated firmware glyphs and actual C++ model; illustrative data; not a device capture"
+    "layout_preview": "actual C++ scene draw commands and generated firmware glyphs; illustrative data; not a device capture",
+    "scene_variants_checked": 9,
+    "native_sensor_filters_and_pressure_compensation_preserved": true
   },
   "behavior": {
     "visual_focus_from_level": 2,
@@ -94,19 +92,32 @@
     "device_preferences_reset": false,
     "indoor_temperature_font_size": 80,
     "indoor_temperature_decimals": 1,
-    "indoor_status_font_size": 32,
-    "indoor_attention_dot_pixels": 26,
-    "indoor_hide_good_metrics": true,
+    "indoor_status_font_size": 24,
+    "indoor_hide_good_metrics": false,
     "indoor_show_attention_from_level": 1,
-    "indoor_missing_data": "neutral_gray_dot_and_placeholder",
+    "indoor_missing_data": "neutral_gray_segment_and_placeholder",
     "indoor_real_values_and_units": true,
-    "external_pv_fields_configured": false
+    "external_pv_fields_configured": false,
+    "indoor_ring_segments": 5,
+    "indoor_monitored_air_metrics": 7,
+    "indoor_equal_severity_focus": "keep_previous",
+    "indoor_air_trend_minutes": 60,
+    "pv_display_input_available": true,
+    "pv_display_default_enabled": false,
+    "pv_display_setting_restore": "ESPHome RESTORE_DEFAULT_OFF",
+    "pv_display_max_data_age_seconds": 180,
+    "pv_trend_hours": 6,
+    "pv_trend_scale_percent": [
+      0,
+      100
+    ],
+    "trend_storage": "bounded RAM; gaps preserved; reset on device restart"
   },
-  "device_status": "rk.3_prepared_and_image_checked; not_uploaded_to_device; physical_display_and_long_term_behavior_unverified",
+  "device_status": "rk.4_prepared_and_image_checked; not_uploaded_to_device; physical_display_and_long_term_behavior_unverified",
   "resources": {
-    "static_ram_used_bytes": 64536,
+    "static_ram_used_bytes": 73296,
     "static_ram_available_bytes": 327680,
-    "flash_used_bytes": 1805295,
+    "flash_used_bytes": 1814075,
     "flash_partition_bytes": 8126464,
     "runtime_heap_measured": false
   },

@@ -1,13 +1,124 @@
 # AirDot Kress: Entscheidungen und geprüfte Grenzen
 
-Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Quellstand **v1.5.11-rk.3**,
+Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Quellstand **v1.5.11-rk.4**,
 originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
 `upstream.json` festgehaltenen Commit. Das spätere Nutzerfoto um **20:15**
 bestätigt **v1.5.11-rk.2** auf der geöffneten Geräteseite. Installierter und
-gestarteter rk.2-Stand damit durch Nutzerbeleg bestätigt. Die neue rk.3-
+gestarteter rk.2-Stand damit durch Nutzerbeleg bestätigt. Die neue rk.4-
 Darstellung ist für manuellen OTA-Upload vorbereitet; Gerätetest offen.
 
-## Größere Innenübersicht ab rk.3
+## Kreisübersicht und optionale PV-Batterie ab rk.4
+
+Der Nutzer ersetzt die zuvor vorbereiteten Warnwertzeilen durch eine runde
+Übersicht nach dem GitHub-Entwurf: alle Ampeln außen, bei guten Luftwerten
+Raumtemperatur in der Mitte, sonst ein schlechtester Wert mit Zahl und Chart.
+Eine optionale PV-Batteriegrafik mit Prozentwert und kleinem Trend soll unter
+Temperatur/Feuchte und Datum/Uhrzeit passen, zunächst auch für später RaspiVogt.
+
+### Statusring und Mitte
+
+- Fünf breite, abgerundete Farbsegmente bleiben in jedem Innen-Modus sichtbar.
+  GUT/Grün wird hier wieder gezeigt. Der fokussierte Messwert erhält ein breiteres
+  Segment und einen farbigen Namen, alle anderen Farben bleiben erkennbar.
+- Alle sieben bisher nativ vom Fokus überwachten Luftwerte bleiben erfasst.
+  PM1/PM2.5 teilen das erste Partikelsegment, PM4/PM10 das zweite; jeweils die
+  schlechtere Gerätestufe bestimmt Farbe **und Namen**. Bei gleicher Stufe hat
+  ein bereits fokussierter Partner Vorrang. Dadurch bleibt kein Ring grün,
+  während ein von ihm repräsentierter Partikelwert den Fokus auslöst.
+- Sind alle sieben Luftwerte gültig und GUT, steht die Temperatur groß in der
+  Mitte (Schriftgröße 80), darunter Feuchte und Datum/Uhrzeit. Druck und die
+  einzelnen vollständigen Messwertseiten bleiben über die Seitenauswahl erreichbar.
+- Ab MÄSSIG/Gelb/Stufe 1 zeigt die Mitte den schlechtesten Wert mit Einheit,
+  kleinerem Status/Handlungstext und **60-Minuten-Trend**. Gleiche Stufen halten
+  den bisherigen Fokus; kein periodisches Rotieren zwischen gleich schlechten
+  Werten. Ein höherer Schweregrad erhält unmittelbar Vorrang.
+- Ein fehlender Luftwert ist grau und `--`, kein guter Wert. Fehlen Werte,
+  erscheint der gesunde Komfort-/PV-Modus nicht fälschlich als Entwarnung.
+  Während der Sensor-Aufwärmzeit bleiben alle Segmente neutral; die Liste
+  behauptet keinen gültigen Gesamtzustand.
+- Der automatische Fokus von anderen Seiten springt weiterhin erst ab
+  SCHLECHT/Stufe 2 an, zeigt dann aber diese Ringübersicht statt einer separaten
+  Verlaufsseite ohne Ring. Die bisherigen Eintritts-/Freigabezeiten, manuelle
+  Schlummerfunktion, Nachtbehandlung und Rückkehrseite bleiben erhalten.
+  Luftqualitätswarnton weiterhin erst KRITISCH/Stufe 4 nach nativen Regeln.
+- Der kleine rote Verbindungspunkt erscheint nur bei konfiguriertem, momentan
+  fehlendem WLAN. Uhrzeit nutzt die gespeicherte lokale Zeitzonen-/Sommerzeit-
+  Zuordnung und das vorhandene 12-/24-Stunden-Format; ohne gültige Zeit `--:--`.
+
+Gestaltungsreferenz: [PR #34 von aguilaair](https://github.com/sensy-one/AirDot/pull/34),
+geprüfter Kopf `965eecdffd1227099b8840f99aad697523711b3c` (geschlossen,
+nicht gemergt). Übernommen wird die kreisförmige Komposition als eigene
+Implementierung, kein vollständiger Merge des alten Hersteller-Forks. Die
+Grafik-/Treiber-, Ruhemodus-, Radar- und sonstigen Fremdänderungen werden nicht
+zusätzlich importiert. Lizenz und Herstellerhistorie bleiben erhalten.
+
+### Optionale PV-Batterie aus Home Assistant
+
+Neue Konfigurationsentität **PV Battery Display**, standardmäßig **aus**.
+ESPHome speichert ihren Zustand über `RESTORE_DEFAULT_OFF`. Die bisherigen
+Preference-Schlüssel, Kalibrierungen und Geräteeinstellungen werden nicht
+geändert. Bei eingeschalteter Option und guten Luftwerten erscheinen:
+
+- Eine gezeichnete Batteriegrafik mit proportionaler Füllung und **0–100 %**.
+- Ein kleiner **6-Stunden-Trend** mit fester Skala 0–100 %.
+- Raumtemperatur, Feuchte, Datum und Uhrzeit bleiben darüber sichtbar.
+
+Neue native ESPHome-Aktion **update_pv_battery** mit `state_of_charge: float`
+und `available: bool`. Sie überträgt ausschließlich einen Anzeigewert; sie
+sendet keine Befehle an Batterie oder Wechselrichter. Im aktuellen Kress-Gerät
+ist der erwartete HA-Aktionsname `esphome.airdot_82bb7c_update_pv_battery`;
+die tatsächliche Registrierung in HA und Namen auf weiteren Geräten prüfen.
+
+[Optionales HA-Automationsbeispiel](pv-battery.example.yaml): Quell-Entity und
+ESPHome-Aktion ersetzen, Automation bewusst in HA anlegen und den Anzeigeschalter
+einschalten. Sie sendet bei Sensoränderung, HA-Start und jede Minute. Auch bei
+unverändertem SoC ist der Minutenimpuls nötig, um Aktualität zu bestätigen.
+Die Beispielautomation und der Schalter werden hier nicht auf einer Hausanlage
+aktiviert. **PV-/RaspiVogt-Entity ist noch nicht bekannt oder angebunden.**
+
+Ungültige, nicht verfügbare oder mehr als **180 Sekunden** alte Daten zeigen
+`-- %` und eine graue Grafik; echte 0 % und 100 % bleiben unterscheidbar.
+Ein fehlender Wert wird nicht in eine leere Batterie mit 0 % umgedeutet.
+Luftwert-Fokus verdrängt das Batteriefeld, erhält aber sämtliche Ringfarben.
+Nach Geräte-Neustart ist der SoC zunächst unbekannt und wird aus HA neu gespeist.
+
+### Verlauf, Ressourcen und Prüfgrenzen
+
+Die Szene nutzt genau einen dauerhaft registrierten LVGL-Zeichenaufruf. Gleiche
+Frames, auch mit fehlenden Werten, erzeugen keine erneute Invalidierung und
+keine wachsende Widget-/Callbackliste. Heller und dunkler Modus werden unterstützt.
+Es gibt keinen zusätzlichen Bild- oder Display-Backbuffer.
+
+Lufttrends: pro Messwert 61 Minutenplätze, jeweils letzter Messwert oder
+fehlender Zustand je Minute.
+PV: 73 Plätze im Abstand von fünf Minuten. Feste Grenzen und monotone 64-Bit-
+Zeit verhindern Speicherwachstum und Zeitzonen-/Millis-Überlaufprobleme.
+Fehlende Zeitabschnitte bleiben Lücken; keine vorgetäuschten Nullwerte oder
+Verbindung über Lücken. Lufttrend skaliert auf seine Werte mit Mindestspanne
+(CO₂ 100 ppm, Partikel 5 µg/m³, Indizes 10), PV immer auf 0–100 %.
+Verläufe liegen nur im RAM und bauen sich nach Neustart neu auf; kein
+ausgelesener HA-Verlauf und kein Langzeitarchiv im Gerät.
+
+Die Softwareprüfungen umfassen alle **279.936** Kombinationen der sieben
+Messwertstufen, Priorität und Gleichstände, Partikelsegment-Zuordnung, Warmup,
+Zeitlücken/Überlauf, SoC-Gültigkeit/Alter, echte leere/volle Batterie,
+unveränderte Sensorfilter/Kalibrierung/Detailverläufe und native Tonregeln.
+Der echte Szenencode wird mit instrumentierten LVGL-Zeichenfunktionen unter
+AddressSanitizer/UndefinedBehaviorSanitizer getestet. Die Vorschau verwendet
+genau diese Zeichenbefehle und die im Firmwarebau erzeugten Glyphen. Neun
+Szenenvarianten werden dabei auf Schriftbreite und Kreisrand geprüft; die
+Beispielbilder sind **keine Aufnahme des Hausgeräts**. Hardware-/Dauertest offen.
+
+Nach erfolgreichem Build:
+
+```bash
+.venv/bin/python tools/preview_indoor.py --output /tmp/AirDot-Ring-Vorschau.png
+```
+
+## Vorherige größere Innenübersicht rk.3
+
+Die folgenden Angaben dokumentieren die zuvor vorbereitete rk.3-Zeilenansicht.
+Der nachfolgende Nutzerauftrag ersetzt sie durch die oben beschriebene rk.4.
 
 Der Nutzer empfindet Text und Ampelpunkte als zu klein. Gewünscht sind eine
 große Temperatur, größere auffällige Luftwerte, ausgeblendete grüne Werte
@@ -191,7 +302,7 @@ Verbindliche Herstellerreferenz ist
 [v1.5.11 / b3c34f3](https://github.com/sensy-one/AirDot/tree/b3c34f31861401dddec96ff7a420516fe7052309).
 Die gemeinsame Herstellerhistorie und die erhaltenen Tags ermöglichen direkt
 auf GitHub den [Vergleich unserer aktuellen Änderungen](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...main)
-und den [Vergleich des neuen Firmwarestands](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.3).
+und den [Vergleich des neuen Firmwarestands](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.4).
 Diese Links sind in der README sichtbar hinterlegt. Neue offizielle
 [Releases](https://github.com/sensy-one/AirDot/releases) werden weiterhin
 bewusst manuell geprüft; die Referenz führt keine Übernahme aus.
@@ -226,7 +337,20 @@ Build ausführen. Geräteupdate bleibt ein eigener manueller Schritt.
 
 ## Build und Installation
 
-Neuer Stand **rk.3**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
+Neuer Stand **rk.4**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
+PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
+**1.814.480 Bytes**, SHA-256
+`68f638a12f4859fad38fdf0b3dae60dd952394461a0b08776f73fade52a08cac`.
+Datei: `AirDot-Kress-v1.5.11-rk.4.firmware.ota.bin`.
+**34 Tests bestanden**, gültige Image-Prüfsumme und gültiger Validierungshash;
+passt in die 8.126.464-Byte-OTA-Partition. Hersteller-Netzwerkhook und native
+CO₂-Druckkorrektur im erzeugten Quelltext geprüft; keine Hersteller-Update-
+Komponente oder HTTP-Download-OTA eingebunden. Statisch 73.296 Bytes RAM,
+Programm 1.814.075 Bytes Flash; dynamischer Laufzeitheap nicht am Gerät gemessen.
+Quellstand `3655ce5f88e81427e84cf6a68681c9c9ec7cd67a`, Details in
+`build-info.json`. Noch nicht zum Gerät übertragen oder am Display geprüft.
+
+Vorheriger Stand **rk.3**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
 PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
 **1.805.696 Bytes**, SHA-256
 `e48f59efafa47aa9d43bd5d2cf981cb3c1b6d3e53774220187a20fb91439a3e4`.

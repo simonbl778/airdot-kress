@@ -22,6 +22,12 @@
 - Fokus ab SCHLECHT/Stufe 2; Luftqualitätswarnton weiterhin erst KRITISCH/Stufe 4.
   Messwertgrenzen, Kalibrierung, Preference-Schlüssel und ESPHome-Aktionsnamen
   ohne eigenen Nutzerauftrag nicht ändern.
+- Seit rk.4 zeigt die Innenübersicht ab Gelb/Stufe 1 einen schlechtesten Wert
+  mit Verlauf, behält alle fünf Ringsegmente und hält bei gleicher Stufe den
+  bisherigen Fokus. Automatisches Anspringen von anderen Seiten bleibt ab
+  SCHLECHT. PM1/PM2.5 sowie PM4/PM10 teilen je ein korrekt benanntes Segment.
+  PV ist ein optionaler Anzeigewert, keine Batterie-/Wechselrichtersteuerung.
+  Ungültige/über 3 Minuten alte PV-Werte niemals als 0 % oder aktuell darstellen.
 - Keine echten WLAN-/MQTT-Passwörter, HA-/Kamera-Token oder Kamerabilder in Git.
   Firmware-Binaries nur als gesonderte, geprüfte Artefakte bereitstellen.
 - Vor jedem Commit `python3 tools/check_repository.py --staged`, Diff prüfen.
