@@ -9,6 +9,11 @@
 - Firmwarequellen, GitHub-Stand und tatsächlich installierte Gerätefirmware
   getrennt dokumentieren. Der Nutzer möchte vor dem Geräteupdate optimieren.
   Kein automatisches Flashen, keine Geräte- oder HA-Schaltungen durch Tests.
+- Für die nächste Firmwareversion ausdrücklich beauftragt: Browser-Updatezugang
+  ohne physischen Knopfdruck, getrennt vom dauerhaft inaktiven Einrichtungsmodus.
+  rk.4 enthält diese Änderung noch nicht. Fernupdates über Raspi/Tailscale und
+  GitHub-Verteilung sind bisher besprochene Optionen, keine Freigabe zur
+  Veröffentlichung des Repos, VPN-Änderung oder automatischen Geräteinstallation.
 - `upstream` bezeichnet ausschließlich `https://github.com/sensy-one/AirDot.git`.
   `origin` muss vor einem Push auf das eigene Repository des Nutzers zeigen.
   Herstellerhistorie erhalten; niemals auf das Herstellerrepository pushen.

@@ -352,7 +352,55 @@ die bestehenden Upload-Vorbereitungen erst nach Dateiauswahl/Uploadstart
 aktivieren. Nicht einfach den ganzen Einrichtungsmodus dauerhaft setzen:
 dieser begrenzt normale Onlinefunktionen und unterdrückt Kameraeinblendungen.
 Automatische Herstellerchecks/-downloads sollen weiterhin ausgeschaltet bleiben.
-**Noch nicht implementiert; rk.4 behält den bisherigen Browser-Zugang per Taste.**
+**Nachfolgend vom Nutzer ausdrücklich für die nächste Version beauftragt.
+Noch nicht implementiert; rk.4 behält den bisherigen Browser-Zugang per Taste.**
+
+### Fernupdates über Raspi, Tailscale oder GitHub
+
+Weitere Nutzerfrage vom 25.12.2026: Updates von außerhalb durchführen, obwohl
+der Dot selbst kein Tailscale-Knoten ist; Raspi als Brücke/Dateianbieter und
+öffentliches GitHub als mögliche Quelle. Es wurden weder Netzwerkeinstellungen
+noch Sichtbarkeit des Repositories oder Gerätefirmware geändert.
+
+- **Tailscale-Subnet-Router:** Der vorhandene Pi-Tailscale-Knoten kann den
+  Zugriff auf LAN-Geräte vermitteln, siehe [offizielle Anleitung](https://tailscale.com/kb/1019/subnets).
+  Beispielweg: Handy/PC → Tailscale → Pi → AirDot 192.168.178.84. Der Dot
+  benötigt keinen eigenen Tailscale-Client. Für diesen Zweck wäre eine einzelne
+  Hostroute `192.168.178.84/32` ausreichend; Weiterleitung, Routenfreigabe und
+  passende Tailnet-Zugriffsregeln müssen bewusst eingerichtet werden. Der
+  gespeicherte Raspi-Inventarstand hat `AdvertiseRoutes: null`, die bestehende
+  Tailscale-Anleitung nennt keine Routenfreigabe. Kein aktueller Live-Nachweis.
+  Der Browser-Tastenzwang wird durch Routing allein nicht entfernt; dafür ist
+  die oben beauftragte Firmwareänderung relevant.
+- **Pi als OTA-Sender:** Eine fertig auf PC/Cloud/CI gebaute `.firmware.ota.bin`
+  wird auf dem Pi bereitgelegt. Der Pi sendet sie im LAN an den Dot über dessen
+  native ESPHome-OTA-Schnittstelle. `packages/core/ota.yaml` enthält diese
+  weiterhin; der rk.4-Bau konfiguriert Port **3232**. Dieser Weg ist vom
+  Browser-/Einrichtungsmodus getrennt und nicht an die Gerätetaste gebunden.
+  Ein passendes Uploadwerkzeug beziehungsweise eine bedienbare Update-Brücke
+  auf dem Pi ist bisher nicht eingerichtet oder am Hausgerät getestet. Den
+  aufwendigen Firmwarebau weiterhin auf PC/Cloud/CI lassen.
+- **Dot lädt selbst herunter:** Möglich wäre ein manuell gestarteter Download
+  von einer LAN-Dateiquelle auf dem Pi oder einem GitHub-Release. Dafür braucht
+  es ein fertig gebautes OTA-Image und eine Download-/Versionsfunktion im Dot.
+  Der aktuelle eigene Stand enthält bewusst kein HTTP-Download-OTA und keinen
+  automatischen Hersteller-Updater. Das Veröffentlichen von Quellcode allein
+  erzeugt keinen Geräte-Updater. Ein manuell gestarteter Download ist von einer
+  automatisch installierten neuen Version zu unterscheiden; die bisherige
+  manuelle Versionsprüfung/-freigabe bleibt maßgeblich.
+
+Das AirDot-Repo muss für die Pi-Brücke nicht öffentlich sein. Ein Pi kann eine
+geprüfte Datei erhalten oder mit eigenem passenden GitHub-Zugang beschaffen;
+dafür keinen GitHub-Token in die Firmware einbauen. Öffentliche Releases wären
+eine optionale Verteilung, bisher nicht eingerichtet. Der aktuelle Checkout
+hat keine GitHub-Actions-Workflows. Fertige geprüfte OTA-Dateien wurden bisher
+im Chat geliefert; die Tags/Quellen und Prüfnachweise liegen im Repo.
+
+`LICENSE.txt` erlaubt ausdrücklich Publizieren/Verteilen für originale
+SENSY-ONE-Hardware unter der eingeschränkten nichtkommerziellen, hardware-
+gebundenen Lizenz; Herstellerangaben und Lizenztext müssen erhalten bleiben.
+Die Sichtbarkeit wurde nicht geändert. Vor einer tatsächlichen Veröffentlichung
+auch die eigenen Notizen und Git-Historie auf persönliche Angaben prüfen.
 
 Neuer Stand **rk.4**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
 PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
