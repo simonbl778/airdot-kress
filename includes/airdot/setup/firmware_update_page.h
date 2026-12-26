@@ -35,7 +35,7 @@ button.onclick=async()=>{
   const image=file.files[0];if(!image)return;
   if(!image.name.endsWith('.firmware.ota.bin')){result.textContent='Bitte die Datei mit Endung .firmware.ota.bin auswählen.';return}
   button.disabled=true;file.disabled=true;result.textContent='Update wird vorbereitet …';
-  const fail=()=>{result.textContent='Update fehlgeschlagen. Die bisherige Firmware bleibt erhalten. Du kannst es erneut versuchen.';
+  const fail=()=>{result.textContent='Update fehlgeschlagen oder nicht bestätigt. Prüfe nach kurzer Wartezeit die installierte Version und versuche es bei Bedarf erneut.';
     button.disabled=false;file.disabled=false;notify('/firmware-update-cancel').catch(()=>{})};
   try{
     const ready=await notify('/firmware-update-start');if(!ready.ok){fail();return}

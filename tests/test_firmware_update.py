@@ -145,6 +145,8 @@ class FirmwareUpdateTests(unittest.TestCase):
         self.assertIn("request.open('POST','/update')", html)
         self.assertIn(".firmware.ota.bin", html)
         self.assertIn("request.timeout=180000", html)
+        self.assertIn('nicht bestätigt', html)
+        self.assertNotIn('bisherige Firmware bleibt erhalten', html)
 
     def test_all_ota_providers_prepare_and_restore_through_the_same_runtime(self):
         providers = yaml.safe_load((ROOT / 'packages/core/ota.yaml').read_text())['ota']
