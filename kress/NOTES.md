@@ -5,7 +5,7 @@ originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
 `upstream.json` festgehaltenen Commit. Das spätere Nutzerfoto um **20:15**
 bestätigt **v1.5.11-rk.2** auf der geöffneten Geräteseite. Installierter und
 gestarteter rk.2-Stand damit durch Nutzerbeleg bestätigt. Die neue rk.5-
-Firmware wird für den einmaligen manuellen OTA-Upload bereitgestellt; Gerätetest offen.
+Firmware ist als gemeinsamer manueller Release bereitgestellt; Gerätetest offen.
 
 ## Gemeinsame Firmware für Kress und Vogt
 
@@ -51,10 +51,11 @@ bewusste, manuelle Schritte. Ein neuer Release allein darf kein Update starten.
 Für den einfachen Download ohne Geräte-Zugangstoken müssen die generischen
 Release-Dateien öffentlich abrufbar sein. Ein Release in einem privaten Repo
 ist nicht anonym herunterladbar. Die Haus-Repositories bleiben privat.
-Der Nutzer hat diesen Weg bestätigt und möchte die GitHub-Einstellungen selbst
-vornehmen. Die Sichtbarkeit wurde bei der Entwicklung nicht geändert; der
-öffentliche Zugriff muss vor dem ersten Download geprüft werden. Hersteller-
-lizenz und Herstellerangaben bleiben erhalten.
+Der Nutzer hat diesen Weg bestätigt und das AirDot-Repo am 26.12.2026 selbst
+öffentlich gestellt. Sichtbarkeit unabhängig über GitHub-Repository-Metadaten
+als `public` bestätigt. Die Haus-Repositories bleiben privat. Der öffentliche
+Manifest-/OTA-Abruf wird nach dem Release geprüft. Herstellerlizenz und
+Herstellerangaben bleiben erhalten.
 
 ### Verhalten ab rk.5
 
@@ -139,6 +140,15 @@ bleibt ein eigener Entwicklungsschritt und ist nicht Teil dieses Workflows.
 5. Diese Schritte gelten für Kress und Vogt identisch. Nur das jeweilige lokale
    HA-Gerät sowie optionale PV-/Kameraquellen unterscheiden sich. Für Bedienung
    von außerhalb das bereits erreichbare jeweilige HA verwenden.
+
+Optionale zusätzliche Browserprüfung der tatsächlichen Uploadseite, mit
+Node.js/Playwright und installiertem Chromium:
+
+```bash
+AIRDOT_TEST_BROWSER=/usr/bin/chromium node tools/test_update_browser.cjs
+```
+
+Dabei werden sämtliche Geräteanfragen simuliert; keine Verbindung zu einem Dot.
 
 Prüfstatus, Imagegröße und Hash nach dem Bau in `build-info.json` festhalten.
 Eine Quellprüfung/Simulation bestätigt weder den Gerätezustand noch den
@@ -543,7 +553,21 @@ gebundenen Lizenz; Herstellerangaben und Lizenztext müssen erhalten bleiben.
 Die Sichtbarkeit wurde nicht geändert. Vor einer tatsächlichen Veröffentlichung
 auch die eigenen Notizen und Git-Historie auf persönliche Angaben prüfen.
 
-Neuer Stand **rk.5**, am **26.12.2026** vollständig mit ESPHome 2026.7.0,
+Freigegebener [GitHub-Release rk.5](https://github.com/simonbl778/airdot-kress/releases/tag/v1.5.11-rk.5)
+vom **26.12.2026**: [vollständiger manueller Workflow erfolgreich](https://github.com/simonbl778/airdot-kress/actions/runs/51917942049),
+einschließlich aller 43 Tests, frischem vollständigem Build, tatsächlicher
+Imageprüfung und Veröffentlichung aus Commit
+`15c50fb7cfac13f4026193d90a9626706d560f72`. Öffentliche OTA-Datei erneut
+heruntergeladen und unabhängig geprüft: **1.833.376 Bytes**, SHA-256
+`4fedd015ebbbcedc0d51468b03f7b18c42a82e901c4a848b66b2737b27cc2b8a`.
+Latest-Manifest öffentlich HTTP **200**, zwei Weiterleitungen, bekannte
+Inhaltslänge **550 Bytes**; liegt innerhalb der fünf erlaubten Weiterleitungen.
+MD5 im Manifest, SHA-256-Datei, Build-Info und gültiges natives ESP32-S3-Image
+passen exakt zu dieser Datei. Sechs Release-Dateien einschließlich Hersteller-
+lizenz vorhanden; weder Entwurf noch Vorabversion. **Diese veröffentlichte
+Datei für das einmalige manuelle Update beider Häuser verwenden.**
+
+Lokaler Kontrollbau **rk.5**, am **26.12.2026** vollständig mit ESPHome 2026.7.0,
 PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
 **1.833.376 Bytes**, SHA-256
 `8bb7f54b8a3688046352b4475ca0c00aeb0dc0368cc7e921cee81b67361c9582`.
@@ -557,8 +581,8 @@ Lokaler Firmwarequellstand `15c50fb7cfac13f4026193d90a9626706d560f72`;
 GitHub baut aus derselben Firmwarequelle ein eigenes zeitgestempeltes Image.
 Die zu jedem Release gehörende Build-Info nennt dessen eigenen Hash/Commit.
 Keine Gerätefirmware, HA-Konfiguration, Ausgänge oder Netzwerkeinstellungen
-bei der Entwicklung verändert. GitHub-Release/Workflow separat prüfen;
-öffentliches Herunterladen setzt die vom Nutzer vorzunehmende Sichtbarkeit voraus.
+bei der Entwicklung verändert. GitHub-Release/Workflow und öffentlicher Abruf sind wie oben separat bestätigt.
+Der lokale Kontrollbau hat wegen des anderen Bauzeitpunkts einen eigenen Hash.
 
 Vorheriger Stand **rk.4**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
 PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:

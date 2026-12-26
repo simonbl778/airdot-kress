@@ -43,13 +43,14 @@
       "components",
       "scripts",
       "i18n"
-    ]
+    ],
+    "packaging_commit": "15c50fb7cfac13f4026193d90a9626706d560f72"
   },
   "tools": {
     "esphome": "2026.7.0",
     "toolchain": "platformio",
     "esp_idf": "5.5.4",
-    "python": "3.12.14",
+    "python": "3.12.16",
     "parallel_jobs": 3
   },
   "target": {
@@ -58,16 +59,17 @@
     "ota_partition_bytes": 8126464
   },
   "build": {
-    "packaged_utc": "2026-12-26T07:45:04.877267+00:00",
-    "esphome_version": "2026.7.0",
-    "note": "Local successful PlatformIO build; release workflow builds its own timestamped image from the reviewed commit.",
-    "config_hash": 3683883849,
-    "build_time_str": "2026-12-26 07:51:29 +0000"
+    "origin": "GitHub Actions",
+    "config_hash": 3286705746,
+    "build_time_str": "2026-12-26 07:52:21 +0000",
+    "packaged_utc": "2026-12-26T08:01:44.567933+00:00",
+    "workflow_run": "https://github.com/simonbl778/airdot-kress/actions/runs/51917942049",
+    "conclusion": "success"
   },
   "artifact": {
     "filename": "AirDot-v1.5.11-rk.5.firmware.ota.bin",
     "size_bytes": 1833376,
-    "sha256": "8bb7f54b8a3688046352b4475ca0c00aeb0dc0368cc7e921cee81b67361c9582",
+    "sha256": "4fedd015ebbbcedc0d51468b03f7b18c42a82e901c4a848b66b2737b27cc2b8a",
     "stored_in_git": false
   },
   "checks": {
@@ -138,5 +140,40 @@
     "status": "not uploaded by this work",
     "last_user_confirmed_version": "v1.5.11-rk.2",
     "physical_function_test": "pending"
+  },
+  "local_validation_build": {
+    "source_commit": "15c50fb7cfac13f4026193d90a9626706d560f72",
+    "packaging_commit": "57f468dbe7fe9696dd8c86ab05ab0a0c72d73b4c",
+    "artifact": {
+      "filename": "AirDot-v1.5.11-rk.5.firmware.ota.bin",
+      "size_bytes": 1833376,
+      "sha256": "8bb7f54b8a3688046352b4475ca0c00aeb0dc0368cc7e921cee81b67361c9582",
+      "stored_in_git": false
+    },
+    "build": {
+      "packaged_utc": "2026-12-26T07:53:47.733994+00:00",
+      "esphome_version": "2026.7.0",
+      "note": "Local successful PlatformIO build; release workflow builds its own timestamped image from the reviewed commit.",
+      "config_hash": 3683883849,
+      "build_time_str": "2026-12-26 07:51:29 +0000"
+    },
+    "tools": {
+      "esphome": "2026.7.0",
+      "toolchain": "platformio",
+      "esp_idf": "5.5.4",
+      "python": "3.12.14",
+      "parallel_jobs": 3
+    }
+  },
+  "published_release": {
+    "url": "https://github.com/simonbl778/airdot-kress/releases/tag/v1.5.11-rk.5",
+    "draft": false,
+    "prerelease": false,
+    "latest_manifest_http": 200,
+    "latest_manifest_redirects": 2,
+    "latest_manifest_content_length": 550,
+    "manifest_md5_and_sha256_file_match_downloaded_image": true,
+    "repository_visibility": "public",
+    "device_upload_performed": false
   }
 }
