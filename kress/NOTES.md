@@ -7,6 +7,61 @@ bestätigt **v1.5.11-rk.2** auf der geöffneten Geräteseite. Installierter und
 gestarteter rk.2-Stand damit durch Nutzerbeleg bestätigt. Die neue rk.4-
 Darstellung ist für manuellen OTA-Upload vorbereitet; Gerätetest offen.
 
+## Gemeinsame Firmware für Kress und Vogt
+
+Nutzeranforderung vom 25.12.2026: In beiden Häusern soll dieselbe AirDot-
+Software laufen. Die zuvor besprochene zusätzliche Raspi-Updatebrücke empfindet
+der Nutzer als zu kompliziert. **Eine gemeinsame Quelle und dieselbe geprüfte
+OTA-Datei für alle originalen AirDots**, keine getrennten Haus-Firmwarezweige.
+Der bisherige Repositoryname `airdot-kress` verlangt keine zweite Vogt-Firmware.
+
+Die Hausprojekte bleiben getrennt: [RaspiKress](https://github.com/simonbl778/raspikress)
+und [RaspiVogt](https://github.com/simonbl778/raspivogt). Das Vogt-README nennt
+HA im Docker-Container auf einem Pi 4, Tailscale/SSH und Sungrow-PV/Batterie via
+Modbus. Bei dieser Prüfung enthält das Vogt-Repo nur README, AGENTS und
+`.gitignore`; keine importierte Live-Konfiguration oder bestätigte SoC-Entity.
+
+Die vorhandene Firmware unterstützt bereits MAC-basierte Gerätekennungen und
+lokal gespeicherte WLAN-/Standorteinstellungen. Die optionalen PV-Daten und
+Kamerabilder werden durch das jeweilige lokale HA eingespeist. Insbesondere
+enthält die native Aktion `update_pv_battery` keine fest eingebaute Sungrow-
+oder Kress-Entity. Das Beispiel `pv-battery.example.yaml` muss pro Haus die
+tatsächliche SoC-Entity und die ESPHome-Aktion des dortigen Geräts verwenden.
+Anzeigeoption und Datenzuordnung können sich unterscheiden; das Binary bleibt
+gleich. Keine Haus-IP, PV-Entity oder GitHub-Zugangsdaten neu einkompilieren.
+
+**Technische Empfehlung, noch nicht umgesetzt:** eigener GitHub-Releasekanal
+mit fertig gebauter OTA-Datei und passendem ESPHome-Manifest. Eine native
+ESPHome-Update-Entität im Dot soll über das jeweilige HA ausdrücklich prüfen
+und installieren können. Das Gerät lädt die freigegebene Datei selbst über
+HTTPS; der Pi betreibt nur sein vorhandenes HA. Kein zusätzlicher Uploaddienst,
+kein Firmwarebau auf dem Pi und kein Tailscale-Client auf dem Dot erforderlich.
+Von außerhalb muss das jeweilige HA bereits erreichbar sein; der tatsächliche
+Fernzugriff und die HA-Version in Vogt sind noch zu prüfen.
+
+Quellprüfung: ESPHome 2026.7.0 enthält `http_request`-OTA und die zugehörige
+Updatekomponente. Mit `update_interval: never` unterbleiben auch deren
+initiale/intervallgesteuerte Checks. Die native
+[HA-ESPHome-Updateplattform](https://github.com/home-assistant/core/blob/dev/homeassistant/components/esphome/update.py)
+kann CHECK/INSTALL an das Gerät senden, ohne ESPHome Device Builder oder
+Kompilierung. Der übliche automatische 6-h-Herstellercheck wird dafür nicht
+wiederhergestellt. Herstellervergleich, Freigabe und Geräteinstallation bleiben
+bewusste, manuelle Schritte. Ein neuer Release allein darf kein Update starten.
+
+Für den einfachen Download ohne Geräte-Zugangstoken müssen die generischen
+Release-Dateien öffentlich abrufbar sein. Ein Release in einem privaten Repo
+ist nicht anonym herunterladbar. Die Haus-Repositories bleiben privat.
+Eine tatsächliche Veröffentlichung erfordert eine gesonderte Entscheidung
+und vorherige Prüfung der eigenen Notizen/Historie; nichts öffentlich gemacht.
+Die Lizenz für Originalhardware und Herstellerangaben bleiben erhalten.
+
+rk.4 enthält diesen Downloadweg noch nicht. Der bereits ausdrücklich
+beauftragte Browser-Dateiupload ohne physischen Knopfdruck bleibt Anforderung
+für die nächste Version und dient auch als lokaler Updateweg. Keine neue
+Firmware gebaut, keine HA-Konfiguration installiert und kein Dot aktualisiert
+im Rahmen dieser Architekturberatung. Die zuvor besprochenen Wege über
+Pi-OTA-Sender oder Subnet-Router bleiben Alternativen zur Empfehlung.
+
 ## Kreisübersicht und optionale PV-Batterie ab rk.4
 
 Der Nutzer ersetzt die zuvor vorbereiteten Warnwertzeilen durch eine runde

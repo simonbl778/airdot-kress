@@ -2,6 +2,12 @@
 
 Eigenes Repository: [simonbl778/airdot-kress](https://github.com/simonbl778/airdot-kress).
 
+**Gemeinsame Firmware für Kress und Vogt:** Der Repositoryname bleibt bestehen;
+beide Standorte sollen dieselbe OTA-Datei verwenden. Hausbezogene HA-Datenquellen
+werden im jeweiligen Hausprojekt zugeordnet. Der empfohlene gemeinsame Updateweg
+und sein noch offener Umsetzungsstand stehen in den
+[bestehenden Notizen](kress/NOTES.md#gemeinsame-firmware-für-kress-und-vogt).
+
 **Offizielle Herstellerreferenz (upstream):**
 [sensy-one/AirDot](https://github.com/sensy-one/AirDot).
 Unsere festgehaltene Basis ist

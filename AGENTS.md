@@ -6,6 +6,14 @@
 - Das allgemeine Hauswissen bleibt im Repository
   `simonbl778/raspikress`, Datei `docs/hauswissen.md`. Hier die AirDot-spezifischen
   Entscheidungen und geprüften Grenzen in `kress/NOTES.md` fortschreiben.
+- Nutzeranforderung vom 25.12.2026: dieselbe Firmware und dieselbe OTA-Datei für
+  Kress und Vogt. Dieses Repo bleibt die gemeinsame Quelle; keinen zweiten
+  Haus-Firmwarezweig anlegen. WLAN/Geräteeinstellungen lokal, HA-Datenquellen
+  im jeweiligen Hausprojekt konfigurieren. Vogt: `simonbl778/raspivogt`.
+  Als einfacherer Fernupdateweg ist eine manuell ausgelöste ESPHome-Update-
+  Entität mit Download eigener GitHub-Releases empfohlen, noch nicht umgesetzt
+  oder vom Nutzer abschließend als Verteilweg gewählt. Keine Veröffentlichung
+  oder Zugangstokens in der Firmware daraus ableiten.
 - Firmwarequellen, GitHub-Stand und tatsächlich installierte Gerätefirmware
   getrennt dokumentieren. Der Nutzer möchte vor dem Geräteupdate optimieren.
   Kein automatisches Flashen, keine Geräte- oder HA-Schaltungen durch Tests.
