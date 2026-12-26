@@ -10,18 +10,22 @@
   Kress und Vogt. Dieses Repo bleibt die gemeinsame Quelle; keinen zweiten
   Haus-Firmwarezweig anlegen. WLAN/Geräteeinstellungen lokal, HA-Datenquellen
   im jeweiligen Hausprojekt konfigurieren. Vogt: `simonbl778/raspivogt`.
-  Als einfacherer Fernupdateweg ist eine manuell ausgelöste ESPHome-Update-
-  Entität mit Download eigener GitHub-Releases empfohlen, noch nicht umgesetzt
-  oder vom Nutzer abschließend als Verteilweg gewählt. Keine Veröffentlichung
-  oder Zugangstokens in der Firmware daraus ableiten.
+  Seit dem Folgeauftrag ist die native HA-Updatebedienung mit eigenen GitHub-
+  Releases ausdrücklich beauftragt. rk.5 implementiert manuelles Prüfen und
+  Installieren sowie Browserupload ohne physischen Knopf. Automatische Checks,
+  Installationen und Hersteller-Merges bleiben aus. Der Nutzer nimmt die
+  öffentliche Sichtbarkeit auf GitHub selbst vor; Haus-Repositories bleiben privat.
 - Firmwarequellen, GitHub-Stand und tatsächlich installierte Gerätefirmware
-  getrennt dokumentieren. Der Nutzer möchte vor dem Geräteupdate optimieren.
-  Kein automatisches Flashen, keine Geräte- oder HA-Schaltungen durch Tests.
-- Für die nächste Firmwareversion ausdrücklich beauftragt: Browser-Updatezugang
-  ohne physischen Knopfdruck, getrennt vom dauerhaft inaktiven Einrichtungsmodus.
-  rk.4 enthält diese Änderung noch nicht. Fernupdates über Raspi/Tailscale und
-  GitHub-Verteilung sind bisher besprochene Optionen, keine Freigabe zur
-  Veröffentlichung des Repos, VPN-Änderung oder automatischen Geräteinstallation.
+  getrennt dokumentieren. Kein automatisches Flashen, keine Geräte- oder
+  HA-Schaltungen durch Tests. Ein Build/Release ist kein Geräteupdate.
+- Eigene Releases mit `.github/workflows/firmware-release.yml` ausdrücklich
+  manuell bauen/veröffentlichen. Das Manifest muss auf die unveränderliche
+  OTA-Datei derselben Version zeigen. `tools/package_release.py` prüft das
+  tatsächliche Image; keine Binärdateien in die Quellhistorie committen.
+- Die Update-Webseite allein darf weder Einrichtung noch OTA-Vorbereitung
+  starten. HTTP-Handler registrieren, bevor der native Web-OTA-Handler aktiv
+  wird, damit der Origin-Schutz greift. Setup-Serverreferenz und dauerhaft
+  benötigte Updatereferenz getrennt verwalten; Display/LVGL nur im Hauptloop.
 - `upstream` bezeichnet ausschließlich `https://github.com/sensy-one/AirDot.git`.
   `origin` muss vor einem Push auf das eigene Repository des Nutzers zeigen.
   Herstellerhistorie erhalten; niemals auf das Herstellerrepository pushen.

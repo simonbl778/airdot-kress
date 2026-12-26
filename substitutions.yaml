@@ -3,7 +3,8 @@ device_friendly_name: AirDot
 device_manufacturer: sensy-one
 device_model: AirDot
 device_project_name: sensy-one.AirDot
-device_firmware_version: "v1.5.11-rk.4"
+device_firmware_version: "v1.5.11-rk.5"
+common_firmware_manifest_url: https://github.com/simonbl778/airdot-kress/releases/latest/download/airdot-manifest.json
 
 display_backlight_pin: GPIO44
 alert_buzzer_pin: GPIO7

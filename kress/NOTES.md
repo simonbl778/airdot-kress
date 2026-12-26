@@ -1,11 +1,11 @@
 # AirDot Kress: Entscheidungen und geprüfte Grenzen
 
-Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Quellstand **v1.5.11-rk.4**,
+Stand: Nutzerauftrag vom 25.12.2026. Persönlicher Quellstand **v1.5.11-rk.5**,
 originale SENSY-ONE-AirDot-Hardware, Herstellerbasis v1.5.11 unter dem in
 `upstream.json` festgehaltenen Commit. Das spätere Nutzerfoto um **20:15**
 bestätigt **v1.5.11-rk.2** auf der geöffneten Geräteseite. Installierter und
-gestarteter rk.2-Stand damit durch Nutzerbeleg bestätigt. Die neue rk.4-
-Darstellung ist für manuellen OTA-Upload vorbereitet; Gerätetest offen.
+gestarteter rk.2-Stand damit durch Nutzerbeleg bestätigt. Die neue rk.5-
+Firmware wird für den einmaligen manuellen OTA-Upload bereitgestellt; Gerätetest offen.
 
 ## Gemeinsame Firmware für Kress und Vogt
 
@@ -30,10 +30,10 @@ tatsächliche SoC-Entity und die ESPHome-Aktion des dortigen Geräts verwenden.
 Anzeigeoption und Datenzuordnung können sich unterscheiden; das Binary bleibt
 gleich. Keine Haus-IP, PV-Entity oder GitHub-Zugangsdaten neu einkompilieren.
 
-**Technische Empfehlung, noch nicht umgesetzt:** eigener GitHub-Releasekanal
+**Vom Nutzer im Folgeauftrag bestätigt und ab rk.5 umgesetzt:** eigener GitHub-Releasekanal
 mit fertig gebauter OTA-Datei und passendem ESPHome-Manifest. Eine native
-ESPHome-Update-Entität im Dot soll über das jeweilige HA ausdrücklich prüfen
-und installieren können. Das Gerät lädt die freigegebene Datei selbst über
+ESPHome-Update-Entität im Dot lässt das jeweilige HA ausdrücklich prüfen
+und installieren. Das Gerät lädt die freigegebene Datei selbst über
 HTTPS; der Pi betreibt nur sein vorhandenes HA. Kein zusätzlicher Uploaddienst,
 kein Firmwarebau auf dem Pi und kein Tailscale-Client auf dem Dot erforderlich.
 Von außerhalb muss das jeweilige HA bereits erreichbar sein; der tatsächliche
@@ -51,16 +51,99 @@ bewusste, manuelle Schritte. Ein neuer Release allein darf kein Update starten.
 Für den einfachen Download ohne Geräte-Zugangstoken müssen die generischen
 Release-Dateien öffentlich abrufbar sein. Ein Release in einem privaten Repo
 ist nicht anonym herunterladbar. Die Haus-Repositories bleiben privat.
-Eine tatsächliche Veröffentlichung erfordert eine gesonderte Entscheidung
-und vorherige Prüfung der eigenen Notizen/Historie; nichts öffentlich gemacht.
-Die Lizenz für Originalhardware und Herstellerangaben bleiben erhalten.
+Der Nutzer hat diesen Weg bestätigt und möchte die GitHub-Einstellungen selbst
+vornehmen. Die Sichtbarkeit wurde bei der Entwicklung nicht geändert; der
+öffentliche Zugriff muss vor dem ersten Download geprüft werden. Hersteller-
+lizenz und Herstellerangaben bleiben erhalten.
 
-rk.4 enthält diesen Downloadweg noch nicht. Der bereits ausdrücklich
-beauftragte Browser-Dateiupload ohne physischen Knopfdruck bleibt Anforderung
-für die nächste Version und dient auch als lokaler Updateweg. Keine neue
-Firmware gebaut, keine HA-Konfiguration installiert und kein Dot aktualisiert
-im Rahmen dieser Architekturberatung. Die zuvor besprochenen Wege über
-Pi-OTA-Sender oder Subnet-Router bleiben Alternativen zur Empfehlung.
+### Verhalten ab rk.5
+
+- Permanente lokale Uploadseite unter `/firmware`; außerhalb des Setups führt
+  auch `/` dorthin. Ein Seitenaufruf öffnet keinen Einrichtungsmodus, pausiert
+  keine Kamera und prüft keine Releases. Einstellungen/Sensor-Kalibrierung
+  bleiben auf das über die Gerätetaste geöffnete Setup begrenzt.
+- In der ESPHome-Integration von HA erscheinen **Firmware** als Update-Entität
+  und **Firmware prüfen** als Schaltfläche. Die Schaltfläche prüft unseren
+  Releasekanal; Installieren erfolgt gesondert an der Update-Entität.
+  Keine regelmäßige Prüfung, auch kein Firmwarecheck beim Booten. Kein
+  automatischer Download oder Geräteupdate bei einer neuen Veröffentlichung.
+- Releasequelle: `https://github.com/simonbl778/airdot-kress/releases/latest/download/airdot-manifest.json`.
+  Das kleine Manifest nennt Version, ESP32-S3, absolute HTTPS-OTA-Adresse,
+  vom nativen ESPHome-OTA benötigte MD5 und Releasebeschreibung. Die OTA-Datei
+  liegt unter der festen Versions-URL, nicht unter einer beweglichen Branch-URL.
+  Zusätzlich SHA-256 und vollständigen Herstellerlizenztext beilegen.
+- Alle drei OTA-Wege (native ESPHome-Übertragung, Browserdatei, HTTPS-Download)
+  verwenden dieselbe Display-Vorbereitung. Erst der ausdrückliche Uploadstart
+  oder tatsächliche OTA-Beginn pausiert Kamera/Onlineaufgaben und schaltet das
+  Panel für den Flashvorgang aus. HTTP-Thread ändert nur atomare Anforderungs-
+  zustände; Display/LVGL wird im Hauptloop bearbeitet.
+- Wird ein Browserupload nach Vorbereitung gar nicht gestartet, verfällt die
+  Vorbereitung nach zehn Sekunden. Bei OTA-Fehler/Abbruch den vorherigen Ein-/
+  Auszustand des Displays und die gespeicherte Helligkeitslogik wiederherstellen.
+  Ein Browser-Abbrechen kann keinen bereits laufenden Flashvorgang freigeben.
+- Permanenter Webserver hält eine eigene Referenz; ein Schließen des zeitlich
+  begrenzten Setups beendet den Updatezugang nicht. Vor dem nativen OTA-Handler
+  wird ein Origin-Filter registriert. Cross-Origin-Browseruploads werden
+  abgewiesen. Dieser Weg bleibt für das vertrauenswürdige lokale Netz gedacht;
+  Fernbedienung läuft über das vorhandene HA.
+- Die vorhandenen Preference-Schlüssel, MAC-basierte Geräteidentität,
+  Kalibrierung, Messwertgrenzen und übrigen ESPHome-Aktionsnamen bleiben erhalten.
+  Kein Factory-Image und keine Speicherlöschung nötig. Pi/HA brauchen für das
+  DOT-Firmwareupdate keinen Neustart.
+
+### GitHub einmal einrichten
+
+1. [Eigene Repository-Einstellungen](https://github.com/simonbl778/airdot-kress/settings)
+   öffnen, **General → Danger Zone → Change repository visibility → Public**.
+   Nur das gemeinsame AirDot-Repo umstellen. Die beiden Haus-Repositories
+   `raspikress` und `raspivogt` bleiben privat. Der Herstellerlizenztext und
+   die Herstellerreferenz müssen erhalten bleiben.
+2. Unter **Actions** die Ausführung der eigenen Workflows erlauben, falls
+   GitHub zuerst eine Bestätigung zeigt. Unter **Settings → Actions → General**
+   dürfen die verwendeten offiziellen `actions/*`-Aktionen laufen. Es werden
+   keine persönlichen Tokens oder Repository-Secrets benötigt. Der manuelle
+   Veröffentlichungsjob fordert gezielt `contents: write` für seinen
+   kurzlebigen GitHub-Token an.
+3. Unter **Actions → Common AirDot firmware → Run workflow** den geprüften
+   Branch/Tag auswählen. Ohne gesetztes **publish** werden nur Tests, Build und
+   herunterladbares Artefakt erstellt. **publish** ausdrücklich setzen, wenn
+   diese konfigurierte Version als aktueller Release freigegeben werden soll.
+   Neue Commits, Tags oder Hersteller-Releases starten keinen Workflow.
+4. Der manuelle Workflow prüft Quellen, führt Hosttests aus, baut mit ESPHome
+   2026.7.0/PlatformIO und höchstens drei Compilern und prüft das wirkliche
+   ESP32-S3-OTA-Image. Erst danach veröffentlicht er die Dateien zusammen.
+   Bereits veröffentlichte Releases werden nicht überschrieben; für geänderte
+   Firmware die nächste eigene Versionsnummer verwenden.
+5. Unter **Releases** prüfen: `.firmware.ota.bin`, zugehörige `.sha256`,
+   `airdot-manifest.json`, Build-Info, Releasehinweise und `LICENSE.vendor.txt`.
+   Der Release muss **Latest**, nicht Entwurf oder Vorabversion sein. Den
+   Manifestlink aus einem Browser ohne GitHub-Anmeldung öffnen: JSON muss
+   direkt herunterladbar sein. Ein privater Release liefert dem Dot keinen
+   anonymen Zugriff, selbst wenn der Eigentümer ihn im Browser sehen kann.
+
+Der Workflow baut/veröffentlicht Firmware, sendet aber niemals Befehle an
+Geräte oder HA. Die manuelle Herstellerprüfung mit `tools/check_upstream.py`
+bleibt ein eigener Entwicklungsschritt und ist nicht Teil dieses Workflows.
+
+### Einmaliges Geräteupdate und anschließende Bedienung
+
+1. Die bereitgestellte **AirDot-v1.5.11-rk.5.firmware.ota.bin** herunterladen.
+2. Am bisher laufenden Dot wie gewohnt die Taste kurz halten, Geräte-Setup
+   öffnen und diese OTA-Datei auswählen. Kein Factory-Image verwenden.
+3. Nach Neustart Firmwareversion rk.5 prüfen. Künftig öffnet
+   `http://<lokale-Dot-Adresse>/firmware` den Dateiupload ohne Tastendruck.
+4. In HA **Einstellungen → Geräte & Dienste → ESPHome → AirDot** öffnen.
+   Nach der Wiederverbindung erscheinen **Firmware prüfen** und **Firmware**.
+   Den Prüfbefehl ausdrücklich betätigen; falls eine neuere freigegebene
+   Version angezeigt wird, deren Hinweise lesen und **Installieren** wählen.
+5. Diese Schritte gelten für Kress und Vogt identisch. Nur das jeweilige lokale
+   HA-Gerät sowie optionale PV-/Kameraquellen unterscheiden sich. Für Bedienung
+   von außerhalb das bereits erreichbare jeweilige HA verwenden.
+
+Prüfstatus, Imagegröße und Hash nach dem Bau in `build-info.json` festhalten.
+Eine Quellprüfung/Simulation bestätigt weder den Gerätezustand noch den
+öffentlichen Releaseabruf oder die erfolgreiche OTA am echten Dot. Die letzte
+vom Nutzer belegte Laufversion bleibt rk.2, bis ein neuer Gerätebeleg vorliegt.
 
 ## Kreisübersicht und optionale PV-Batterie ab rk.4
 
@@ -363,10 +446,11 @@ Diese Links sind in der README sichtbar hinterlegt. Neue offizielle
 bewusst manuell geprüft; die Referenz führt keine Übernahme aus.
 
 Die Herstellerbasis prüft automatisch alle sechs Stunden auf neue Releases;
-eine Installation erfolgt laut Hersteller erst nach Bestätigung. Für den
-eigenen Stand sind sowohl diese Update-Entität als auch ihr Manifest-Verweis
-und der HTTP-Download-OTA-Weg entfernt. Der lokale Web-Dateiupload und das
-bewusst gestartete ESPHome-OTA bleiben erhalten. Es gibt keinen Zeitplan,
+eine Installation erfolgt laut Hersteller erst nach Bestätigung. Bis rk.4 waren für den
+eigenen Stand sowohl die Hersteller-Update-Entität als auch ihr Manifest-Verweis
+und der HTTP-Download-OTA-Weg entfernt. Ab rk.5 gibt es stattdessen den eigenen,
+ausschließlich manuell bedienten Releasekanal; die Herstellerquelle bleibt
+entfernt. Lokaler Web-Dateiupload und natives ESPHome-OTA bleiben erhalten. Es gibt keinen Zeitplan,
 automatischen Hersteller-Merge oder automatischen Geräte-Upload.
 
 Manuelle Prüfung auf dem Entwicklungsrechner:
@@ -408,9 +492,9 @@ aktivieren. Nicht einfach den ganzen Einrichtungsmodus dauerhaft setzen:
 dieser begrenzt normale Onlinefunktionen und unterdrückt Kameraeinblendungen.
 Automatische Herstellerchecks/-downloads sollen weiterhin ausgeschaltet bleiben.
 **Nachfolgend vom Nutzer ausdrücklich für die nächste Version beauftragt.
-Noch nicht implementiert; rk.4 behält den bisherigen Browser-Zugang per Taste.**
+In rk.5 implementiert; rk.4 behält historisch den bisherigen Browser-Zugang per Taste.**
 
-### Fernupdates über Raspi, Tailscale oder GitHub
+### Historische Fernupdate-Optionen bis rk.4
 
 Weitere Nutzerfrage vom 25.12.2026: Updates von außerhalb durchführen, obwohl
 der Dot selbst kein Tailscale-Knoten ist; Raspi als Brücke/Dateianbieter und
@@ -438,7 +522,7 @@ noch Sichtbarkeit des Repositories oder Gerätefirmware geändert.
 - **Dot lädt selbst herunter:** Möglich wäre ein manuell gestarteter Download
   von einer LAN-Dateiquelle auf dem Pi oder einem GitHub-Release. Dafür braucht
   es ein fertig gebautes OTA-Image und eine Download-/Versionsfunktion im Dot.
-  Der aktuelle eigene Stand enthält bewusst kein HTTP-Download-OTA und keinen
+  Der damalige eigene Stand bis rk.4 enthält bewusst kein HTTP-Download-OTA und keinen
   automatischen Hersteller-Updater. Das Veröffentlichen von Quellcode allein
   erzeugt keinen Geräte-Updater. Ein manuell gestarteter Download ist von einer
   automatisch installierten neuen Version zu unterscheiden; die bisherige
@@ -447,8 +531,8 @@ noch Sichtbarkeit des Repositories oder Gerätefirmware geändert.
 Das AirDot-Repo muss für die Pi-Brücke nicht öffentlich sein. Ein Pi kann eine
 geprüfte Datei erhalten oder mit eigenem passenden GitHub-Zugang beschaffen;
 dafür keinen GitHub-Token in die Firmware einbauen. Öffentliche Releases wären
-eine optionale Verteilung, bisher nicht eingerichtet. Der aktuelle Checkout
-hat keine GitHub-Actions-Workflows. Fertige geprüfte OTA-Dateien wurden bisher
+eine optionale Verteilung, bisher nicht eingerichtet. Der damalige Checkout bis rk.4
+hatte keine GitHub-Actions-Workflows. Fertige geprüfte OTA-Dateien wurden bisher
 im Chat geliefert; die Tags/Quellen und Prüfnachweise liegen im Repo.
 
 `LICENSE.txt` erlaubt ausdrücklich Publizieren/Verteilen für originale
@@ -457,7 +541,7 @@ gebundenen Lizenz; Herstellerangaben und Lizenztext müssen erhalten bleiben.
 Die Sichtbarkeit wurde nicht geändert. Vor einer tatsächlichen Veröffentlichung
 auch die eigenen Notizen und Git-Historie auf persönliche Angaben prüfen.
 
-Neuer Stand **rk.4**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
+Vorheriger Stand **rk.4**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
 PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
 **1.814.480 Bytes**, SHA-256
 `68f638a12f4859fad38fdf0b3dae60dd952394461a0b08776f73fade52a08cac`.

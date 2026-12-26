@@ -1,0 +1,93 @@
+name: Common AirDot firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Geprüfte Version als eigenen GitHub-Release veröffentlichen
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: common-airdot-firmware-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ESPHOME_DEFAULT_COMPILE_PROCESS_LIMIT: 3
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: kress/requirements-build.lock
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            ~/.platformio/penv
+          key: airdot-esp32s3-platformio-${{ runner.os }}-${{ hashFiles('packages/core/platform.yaml', 'kress/requirements-build.lock') }}
+      - run: python -m pip install -r kress/requirements-build.lock
+      - name: Review source and run host tests
+        run: |
+          python tools/check_repository.py --all-tracked
+          python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Read configured release version
+        id: version
+        run: |
+          python - <<'PY'
+          import os
+          import yaml
+          from tools.package_release import manifest
+          version = yaml.safe_load(open('substitutions.yaml'))['device_firmware_version']
+          manifest(version, b'')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('version=' + version + '\n')
+          PY
+      - name: Validate and compile without uploading
+        run: |
+          esphome --toolchain platformio config AirDot.yaml > /dev/null
+          esphome --toolchain platformio compile AirDot.yaml
+      - name: Verify and package the OTA image
+        run: python tools/package_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: common-airdot-firmware
+          path: artifacts/release/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: common-airdot-firmware
+          path: release
+      - name: Publish one immutable reviewed version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          gh release create "$RELEASE_VERSION" release/* \
+            --target "$SOURCE_COMMIT" --latest \
+            --title "AirDot $RELEASE_VERSION · Kress & Vogt" \
+            --notes-file release/release-notes.md

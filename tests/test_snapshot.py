@@ -253,10 +253,14 @@ class PolicyTests(unittest.TestCase):
     def test_manual_ota_only_configuration_resolves_no_manufacturer_update(self):
         main = (ROOT / 'AirDot.yaml').read_text()
         ota = yaml.safe_load((ROOT / 'packages/core/ota.yaml').read_text())
-        self.assertEqual([o['platform'] for o in ota['ota']], ['esphome', 'web_server'])
-        self.assertNotIn('integration_firmware_update:', main)
-        self.assertFalse((ROOT / 'packages/integrations/firmware_update.yaml').exists())
-        self.assertNotIn('firmware_manifest_url', (ROOT / 'substitutions.yaml').read_text())
+        self.assertEqual([o['platform'] for o in ota['ota']], ['esphome', 'web_server', 'http_request'])
+        self.assertIn('integration_firmware_update:', main)
+        update = yaml.safe_load((ROOT / 'packages/integrations/firmware_update.yaml').read_text())
+        self.assertEqual(update['update'][0]['update_interval'], 'never')
+        source = yaml.safe_load((ROOT / 'substitutions.yaml').read_text())['common_firmware_manifest_url']
+        self.assertEqual(source, 'https://github.com/simonbl778/airdot-kress/releases/latest/download/airdot-manifest.json')
+        self.assertNotIn('sensy-one/AirDot/releases', source)
+        self.assertNotIn('on_update_available', update['update'][0])
 
     def test_focus_and_tone_are_separate_native_rules(self):
         predicate = re.search(r'if \((metric_level >= \d+)\)', (ROOT / 'packages/ui/hazard_focus.yaml').read_text()).group(1)

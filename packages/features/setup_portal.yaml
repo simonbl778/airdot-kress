@@ -113,6 +113,8 @@ script:
     mode: restart
     then:
       - lambda: |-
+          if (AirDot::updates::busy())
+            return;
           id(display_panel).set_low_bandwidth_mode(false);
           if (lv_screen_active() != nullptr)
             lv_obj_invalidate(lv_screen_active());
@@ -752,27 +754,6 @@ script:
                             id(ui_refresh_onboarding_overlay).execute();
 
 interval:
-  - interval: 100ms
-    then:
-      - if:
-          condition:
-            lambda: "return id(setup_firmware_update_active) == 1;"
-          then:
-            - lambda: |-
-                id(setup_firmware_update_active) = 2;
-                AirDot::onboarding::turn_display_backlight_off(id(display_backlight));
-                id(display_panel).set_screen_powered(false);
-      - if:
-          condition:
-            lambda: "return id(setup_firmware_update_active) == -1;"
-          then:
-            - lambda: |-
-                id(setup_firmware_update_active) = 0;
-                AirDot::onboarding::wake_display_with_brightness(
-                  id(display_panel), id(display_backlight), id(ambient_light_sensor).state,
-                  ${display_auto_dim_min_lux}, ${display_auto_dim_max_lux},
-                  ${display_auto_dim_min_brightness});
-            - component.update: display_panel
   - interval: 500ms
     then:
       - if:

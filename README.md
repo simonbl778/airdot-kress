@@ -14,29 +14,32 @@ Unsere festgehaltene Basis ist
 [v1.5.11, Commit b3c34f3](https://github.com/sensy-one/AirDot/tree/b3c34f31861401dddec96ff7a420516fe7052309).
 
 - [Unsere aktuellen Änderungen gegenüber der Herstellerbasis](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...main)
-- [Vergleich des vorbereiteten Firmwarestands v1.5.11-rk.4](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.4)
+- [Vergleich des vorbereiteten Firmwarestands v1.5.11-rk.5](https://github.com/simonbl778/airdot-kress/compare/v1.5.11...v1.5.11-rk.5)
 - [Offizielle Hersteller-Releases und Änderungsbeschreibungen](https://github.com/sensy-one/AirDot/releases)
 
-Eigener Stand **v1.5.11-rk.4** für originale SENSY-ONE-AirDots:
+Eigener Stand **v1.5.11-rk.5** für originale SENSY-ONE-AirDots:
 Innenübersicht mit farbigen Statussegmenten im Kreis. Bei guten Luftwerten
 große Raumtemperatur, Feuchte, Datum/Uhrzeit und optional eine PV-Batterie
 mit Prozentwert und Trend. Ab Gelb steht der schlechteste Luftwert mit Zahl
 und Verlauf in der Mitte; die äußeren Segmente bleiben sichtbar. Kamerabilder ohne
 Rücksprung zur Innen-Seite aktualisieren, Fokus ab SCHLECHT und
 Luftqualitätswarnton erst bei KRITISCH. Firmwarepflege
-bewusst manuell; kein automatischer Hersteller-Updatecheck oder OTA-Download.
+bewusst manuell. Eigener GitHub-Updatekanal mit explizitem Prüfen/Installieren in
+Home Assistant; Browser-Dateiupload über `/firmware` ohne physischen Knopf.
+Kein automatischer Hersteller-Updatecheck oder OTA-Download.
 
 [Eigene Änderungen, Build, Prüfung und Updateablauf](kress/NOTES.md) ·
 [Herstellerbasis und geschützte Bereiche](kress/upstream.json) ·
 [Arbeitsregeln für spätere KI-/Modellwechsel](AGENTS.md)
 
 Vorbereitung auf Nutzerauftrag vom 25.12.2026. **Nutzerfoto um 20:15 bestätigt
-v1.5.11-rk.2 am Hausgerät. rk.4 ist ein separat bereitzustellendes manuelles
+v1.5.11-rk.2 am Hausgerät. rk.5 ist ein separat bereitzustellendes manuelles
 OTA-Update; die neue Darstellung ist noch am echten Gerät zu prüfen.**
 Details und Layout-Vorschau-Werkzeug stehen in den eigenen Notizen.
 Der Ring greift die Gestaltungsidee aus [aguilaairs PR #34](https://github.com/sensy-one/AirDot/pull/34)
 auf. Die optionale PV-Datenquelle ist noch nicht mit einer Hausanlage verbunden;
 Einrichtung und [HA-Beispiel](kress/pv-battery.example.yaml) stehen in den Notizen.
+[GitHub einmal einrichten und gemeinsames Update installieren](kress/NOTES.md#github-einmal-einrichten).
 Die nachfolgende Herstelleranleitung
 beschreibt teilweise Funktionen der unveränderten Herstellerfirmware.
 Für Updates dieses persönlichen Stands gilt ausschließlich `kress/NOTES.md`.
@@ -99,7 +102,7 @@ Do not combine this step with MQTT discovery (**Optional: Connect to MQTT** unde
 2. In Home Assistant, go to **Settings > Devices & services**.
 3. Under **Discovered**, find AirDot as an ESPHome device and select **Add**.
 4. Confirm. Home Assistant does not ask for an encryption key, because the firmware does not use one.
-5. AirDot shows up as a device with its measurements and display controls. This personal firmware omits the manufacturer **Firmware Update** entity; see [manual updates](#firmware-updates--manual-for-airdot-kress).
+5. AirDot shows up as a device with its measurements and display controls. This personal firmware provides its own manual **Firmware** update entity and **Firmware prüfen** button; see [our update setup](kress/NOTES.md#github-einmal-einrichten).
 
 If AirDot is not discovered, select **Add integration**, choose **ESPHome** and enter the IP address that AirDot shows when you open setup.
 
@@ -140,9 +143,10 @@ AirDot publishes on the standard ESPHome topics, `<prefix>/<component>/<name>/st
 
 ## Firmware updates – manual for AirDot Kress
 
-This personal firmware has **no scheduled release check, manufacturer update
-entity or HTTP firmware-download OTA**. The official firmware previously
-checked every six hours and installed only after confirmation.
+This personal firmware has **no scheduled release check or automatic install**.
+From rk.5, our own GitHub releases can be checked and installed explicitly
+through Home Assistant. The local `/firmware` upload page works without the
+physical button. The official manufacturer updater remains disabled.
 
 Check official releases deliberately on the development computer:
 
@@ -158,9 +162,10 @@ not an automatic update source for this device.
 
 After an accepted source update, run the tests and a complete build described
 in [our notes](kress/NOTES.md), verify the OTA image and its checksum, then
-upload that reviewed `.firmware.ota.bin` manually in the local setup page.
-Hold the action button for about one second to open setup, then choose the
-address shown by the device. Keep power connected until the update completes.
+publish the reviewed common release or select its `.firmware.ota.bin` at
+`http://<device-address>/firmware`. Updating an older firmware to rk.5 once
+still uses its existing button/setup upload. Keep power connected until the
+update completes. See [GitHub setup and first update](kress/NOTES.md#github-einmal-einrichten).
 Normal OTA preserves the existing preference keys; it is not a settings backup.
 
 An official image replaces our custom behavior. Factory/USB recovery is a

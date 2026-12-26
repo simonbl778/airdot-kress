@@ -18,9 +18,10 @@ def git(*args):
     return subprocess.check_output(['git', '-C', str(ROOT), *args])
 
 
-def check(staged=False):
-    args = ['diff', '--name-only', '--diff-filter=ACMR', '-z']
-    args += ['--cached'] if staged else ['HEAD']
+def check(staged=False, all_tracked=False):
+    args = ['ls-files', '-z'] if all_tracked else ['diff', '--name-only', '--diff-filter=ACMR', '-z']
+    if not all_tracked:
+        args += ['--cached'] if staged else ['HEAD']
     paths = [p for p in git(*args).decode().split('\0') if p]
     errors = []
     for path in paths:
@@ -31,7 +32,7 @@ def check(staged=False):
             errors.append((path, 'runtime-secret-or-binary-artifact'))
             continue
         try:
-            if staged:
+            if staged or all_tracked:
                 if not git('ls-files', '-s', '--', path).decode().startswith(('100644 ', '100755 ')):
                     errors.append((path, 'nonregular-file'))
                     continue
@@ -43,7 +44,13 @@ def check(staged=False):
                 raw = (ROOT / path).read_bytes()
             text = raw.decode('utf-8')
         except UnicodeDecodeError:
-            errors.append((path, 'binary-file-needs-review'))
+            # Existing vendor display placeholder and enclosure CAD, not runtime exports.
+            vendor_resource = path in {
+                'banner.webp', 'design/AirDot_back.stl',
+                'design/AirDot_button.stl', 'design/AirDot_front.stl',
+            }
+            if not (all_tracked and vendor_resource):
+                errors.append((path, 'binary-file-needs-review'))
             continue
         for name, pattern in PATTERNS.items():
             if pattern.search(text):
@@ -63,4 +70,6 @@ def check(staged=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staged', action='store_true')
-    raise SystemExit(check(parser.parse_args().staged))
+    parser.add_argument('--all-tracked', action='store_true')
+    args = parser.parse_args()
+    raise SystemExit(check(args.staged, args.all_tracked))

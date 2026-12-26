@@ -1,6 +1,36 @@
 ota:
   - platform: esphome
+    on_begin:
+      - lambda: AirDot::updates::runtime().begin();
+      - script.execute: firmware_update_prepare
+    on_error:
+      - lambda: AirDot::updates::runtime().failed();
+      - script.execute: firmware_update_restore
+    on_abort:
+      - lambda: AirDot::updates::runtime().failed();
+      - script.execute: firmware_update_restore
   - platform: web_server
+    on_begin:
+      - lambda: AirDot::updates::runtime().begin();
+      - script.execute: firmware_update_prepare
+    on_error:
+      - lambda: AirDot::updates::runtime().failed();
+      - script.execute: firmware_update_restore
+    on_abort:
+      - lambda: AirDot::updates::runtime().failed();
+      - script.execute: firmware_update_restore
+  - platform: http_request
+    id: common_http_ota
+    http_request_id: ipwhois_http_request
+    on_begin:
+      - lambda: AirDot::updates::runtime().begin();
+      - script.execute: firmware_update_prepare
+    on_error:
+      - lambda: AirDot::updates::runtime().failed();
+      - script.execute: firmware_update_restore
+    on_abort:
+      - lambda: AirDot::updates::runtime().failed();
+      - script.execute: firmware_update_restore
 
 safe_mode:
   boot_is_good_after: 90s

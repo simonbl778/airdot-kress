@@ -16,6 +16,7 @@
 #include "connectivity.h"
 #include "setup_settings.h"
 #include "display_runtime.h"
+#include "firmware_update_runtime.h"
 
 #ifdef USE_ESP32
 #include <esp_wifi.h>
@@ -66,7 +67,7 @@ inline void note_wifi_config_missing() {
 }
 
 inline bool setup_or_onboarding_active(int setup_ap_active, int setup_portal_active, int onboarding_ui_active) {
-  return setup_ap_active != 0 || setup_portal_active != 0 || onboarding_ui_active != 0;
+  return setup_ap_active != 0 || setup_portal_active != 0 || onboarding_ui_active != 0 || AirDot::updates::busy();
 }
 
 inline bool online_runtime_available(int setup_ap_active, int setup_portal_active, int onboarding_ui_active) {

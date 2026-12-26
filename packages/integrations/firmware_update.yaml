@@ -1,0 +1,84 @@
+update:
+  - platform: http_request
+    id: common_firmware_update
+    name: Firmware
+    device_class: firmware
+    entity_category: config
+    http_request_id: ipwhois_http_request
+    ota_id: common_http_ota
+    source: ${common_firmware_manifest_url}
+    update_interval: never
+
+button:
+  - platform: template
+    name: Firmware prüfen
+    id: common_firmware_check
+    entity_category: config
+    icon: mdi:update
+    on_press:
+      - if:
+          condition:
+            lambda: return !AirDot::updates::busy();
+          then:
+            - update.check: common_firmware_update
+
+esphome:
+  on_boot:
+    - priority: 250
+      then:
+        - lambda: AirDot::updates::register_update_page(&id(setup_portal_active));
+    - priority: -110
+      then:
+        - lambda: AirDot::updates::start_update_server();
+
+script:
+  - id: firmware_update_prepare
+    mode: single
+    then:
+      - lambda: |-
+          auto &update = AirDot::updates::runtime();
+          if (!update.prepare_display(id(display_panel).is_screen_powered()))
+            return;
+          id(ui_hide_display_alert).execute();
+          id(ui_snapshot_restore_display_bandwidth).stop();
+          id(display_panel).set_low_bandwidth_mode(true);
+          AirDot::onboarding::turn_display_backlight_off(id(display_backlight));
+          id(display_panel).set_screen_powered(false);
+          id(setup_firmware_update_active) = 2;
+
+  - id: firmware_update_restore
+    mode: single
+    then:
+      - lambda: |-
+          bool powered = false;
+          if (!AirDot::updates::runtime().restore_display(powered))
+            return;
+          id(setup_firmware_update_active) = 0;
+          const bool setup = AirDot::onboarding::setup_or_onboarding_active(
+              id(setup_ap_active), id(setup_portal_active), id(onboarding_ui_active));
+          id(display_panel).set_low_bandwidth_mode(setup);
+          id(display_panel).set_screen_powered(powered);
+          AirDot::onboarding::apply_display_brightness(
+              id(display_backlight), id(ambient_light_sensor).state,
+              ${display_auto_dim_min_lux}, ${display_auto_dim_max_lux},
+              ${display_auto_dim_min_brightness}, !powered);
+          if (lv_screen_active() != nullptr)
+            lv_obj_invalidate(lv_screen_active());
+
+interval:
+  - interval: 100ms
+    then:
+      - lambda: |-
+          auto &update = AirDot::updates::runtime();
+          if (id(setup_firmware_update_active) == 1) {
+            update.arm(millis());  // Existing setup-page upload remains supported.
+            id(setup_firmware_update_active) = 2;
+          } else if (id(setup_firmware_update_active) == -1) {
+            update.cancel_arm();
+            id(setup_firmware_update_active) = 0;
+          }
+          update.expire_arm(millis());
+          if (update.needs_prepare())
+            id(firmware_update_prepare).execute();
+          if (update.needs_restore())
+            id(firmware_update_restore).execute();

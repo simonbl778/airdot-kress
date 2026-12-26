@@ -2,7 +2,7 @@
   "repository": "sensy-one/AirDot",
   "base_tag": "v1.5.11",
   "base_commit": "b3c34f31861401dddec96ff7a420516fe7052309",
-  "custom_version": "v1.5.11-rk.4",
+  "custom_version": "v1.5.11-rk.5",
   "update_policy": "manual_review_and_manual_ota_only",
   "protected_paths": [
     "AirDot.yaml",
@@ -32,7 +32,10 @@
     "includes/airdot/ui/indoor_view.h",
     "packages/integrations/display_controls.yaml",
     "packages/hardware/sen66_sensor.yaml",
-    "packages/hardware/spa06_sensor.yaml"
+    "packages/hardware/spa06_sensor.yaml",
+    "includes/airdot/setup/firmware_update_runtime.h",
+    "includes/airdot/setup/firmware_update_page.h",
+    "includes/airdot/setup/setup_runtime.h"
   ],
   "design_reference": {
     "url": "https://github.com/sensy-one/AirDot/pull/34",
