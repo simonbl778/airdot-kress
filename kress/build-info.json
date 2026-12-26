@@ -1,17 +1,19 @@
 {
-  "firmware_version": "v1.5.11-rk.4",
+  "firmware_version": "v1.5.11-rk.5",
   "build_status": "success",
   "source": {
     "upstream": "https://github.com/sensy-one/AirDot",
     "base_tag": "v1.5.11",
     "base_commit": "b3c34f31861401dddec96ff7a420516fe7052309",
-    "firmware_diff_sha256": "18e458f1f9cd96a3df0ed23609d9482754190ec933f77664cd9202a276fa8eed",
+    "firmware_diff_sha256": "6c91d76950e53defff70614e3439582fc9fabc224ac8615bfa8c9762b9c3dcd2",
     "modified_firmware_files": [
-      "AirDot.yaml",
       "i18n/de.yaml",
       "i18n/en.yaml",
       "includes/airdot/generated/i18n_texts.h",
       "includes/airdot/network/weather_radar_data.h",
+      "includes/airdot/setup/firmware_update_page.h",
+      "includes/airdot/setup/firmware_update_runtime.h",
+      "includes/airdot/setup/setup_runtime.h",
       "includes/airdot/ui/indoor_model.h",
       "includes/airdot/ui/indoor_view.h",
       "includes/airdot/ui/snapshot_alert.h",
@@ -31,7 +33,7 @@
       "ui/pages/air_quality_summary.yaml"
     ],
     "repository": "https://github.com/simonbl778/airdot-kress",
-    "firmware_source_commit": "3655ce5f88e81427e84cf6a68681c9c9ec7cd67a",
+    "firmware_source_commit": "15c50fb7cfac13f4026193d90a9626706d560f72",
     "firmware_diff_scope": [
       "AirDot.yaml",
       "substitutions.yaml",
@@ -56,31 +58,36 @@
     "ota_partition_bytes": 8126464
   },
   "build": {
-    "config_hash": 1895669419,
-    "build_time": 1798235636,
-    "build_time_str": "2026-12-25 21:53:56 +0000",
-    "esphome_version": "2026.7.0"
+    "packaged_utc": "2026-12-26T07:45:04.877267+00:00",
+    "esphome_version": "2026.7.0",
+    "note": "Local successful PlatformIO build; release workflow builds its own timestamped image from the reviewed commit.",
+    "config_hash": 3683883849,
+    "build_time_str": "2026-12-26 07:51:29 +0000"
   },
   "artifact": {
-    "filename": "AirDot-Kress-v1.5.11-rk.4.firmware.ota.bin",
-    "size_bytes": 1814480,
-    "sha256": "68f638a12f4859fad38fdf0b3dae60dd952394461a0b08776f73fade52a08cac",
+    "filename": "AirDot-v1.5.11-rk.5.firmware.ota.bin",
+    "size_bytes": 1833376,
+    "sha256": "8bb7f54b8a3688046352b4475ca0c00aeb0dc0368cc7e921cee81b67361c9582",
     "stored_in_git": false
   },
   "checks": {
-    "unit_tests_passed": 34,
+    "unit_tests_passed": 43,
     "ui_memory_checks": "AddressSanitizer and UndefinedBehaviorSanitizer: snapshot UI, Indoor model and actual ring-scene draw recorder",
     "image_checksum": "valid",
     "image_validation_hash": "valid",
     "manufacturer_update_component_absent": true,
-    "http_download_ota_absent": true,
+    "http_download_ota_absent": false,
     "vendor_native_api_patch_present": true,
     "custom_device_ca_bundle": false,
     "indoor_level_combinations": 279936,
     "existing_languages_glyph_coverage": 8,
     "layout_preview": "actual C++ scene draw commands and generated firmware glyphs; illustrative data; not a device capture",
     "scene_variants_checked": 9,
-    "native_sensor_filters_and_pressure_compensation_preserved": true
+    "native_sensor_filters_and_pressure_compensation_preserved": true,
+    "own_release_manual_check_only": true,
+    "own_release_manual_install_only": true,
+    "update_browser_headless": "actual HTML; mobile viewport; all device requests mocked; opening causes no command; explicit upload success and failure/retry",
+    "publication_audit": "50 historical revisions / 499 unique blobs plus changed/current source; known credential patterns not found; no device settings exported"
   },
   "behavior": {
     "visual_focus_from_level": 2,
@@ -111,16 +118,25 @@
       0,
       100
     ],
-    "trend_storage": "bounded RAM; gaps preserved; reset on device restart"
+    "trend_storage": "bounded RAM; gaps preserved; reset on device restart",
+    "buttonless_browser_update_path": "/firmware",
+    "own_manifest_url": "https://github.com/simonbl778/airdot-kress/releases/latest/download/airdot-manifest.json",
+    "automatic_release_checks": false,
+    "automatic_install": false,
+    "ota_display_error_restore": true,
+    "common_binary_for_kress_and_vogt": true
   },
   "device_status": "rk.4_prepared_and_image_checked; not_uploaded_to_device; physical_display_and_long_term_behavior_unverified",
   "resources": {
-    "static_ram_used_bytes": 73296,
-    "static_ram_available_bytes": 327680,
-    "flash_used_bytes": 1814075,
-    "flash_partition_bytes": 8126464,
+    "static_ram_bytes": 74472,
+    "flash_program_bytes": 1832967,
     "runtime_heap_measured": false
   },
   "last_confirmed_installed_version": "v1.5.11-rk.2",
-  "last_confirmed_install_source": "user_screenshot_at_20_15"
+  "last_confirmed_install_source": "user_screenshot_at_20_15",
+  "device_installation": {
+    "status": "not uploaded by this work",
+    "last_user_confirmed_version": "v1.5.11-rk.2",
+    "physical_function_test": "pending"
+  }
 }

@@ -543,6 +543,23 @@ gebundenen Lizenz; Herstellerangaben und Lizenztext müssen erhalten bleiben.
 Die Sichtbarkeit wurde nicht geändert. Vor einer tatsächlichen Veröffentlichung
 auch die eigenen Notizen und Git-Historie auf persönliche Angaben prüfen.
 
+Neuer Stand **rk.5**, am **26.12.2026** vollständig mit ESPHome 2026.7.0,
+PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
+**1.833.376 Bytes**, SHA-256
+`8bb7f54b8a3688046352b4475ca0c00aeb0dc0368cc7e921cee81b67361c9582`.
+Datei: `AirDot-v1.5.11-rk.5.firmware.ota.bin`. **43 Tests bestanden**,
+zusätzlich Browserprüfung der tatsächlichen Uploadseite auf Handygröße mit
+simulierten Geräteanfragen: kein Befehl beim Öffnen, explizite Uploadreihenfolge,
+Erfolg und Fehler mit Wiederholung. Natives ESP-Image mit gültiger Prüfsumme,
+gültigem Validierungshash und passender ESP32-S3-Kennung. Statisch 74.472 Bytes
+RAM, Programm 1.832.967 Bytes Flash; dynamischer Heap nicht am Gerät gemessen.
+Lokaler Firmwarequellstand `15c50fb7cfac13f4026193d90a9626706d560f72`;
+GitHub baut aus derselben Firmwarequelle ein eigenes zeitgestempeltes Image.
+Die zu jedem Release gehörende Build-Info nennt dessen eigenen Hash/Commit.
+Keine Gerätefirmware, HA-Konfiguration, Ausgänge oder Netzwerkeinstellungen
+bei der Entwicklung verändert. GitHub-Release/Workflow separat prüfen;
+öffentliches Herunterladen setzt die vom Nutzer vorzunehmende Sichtbarkeit voraus.
+
 Vorheriger Stand **rk.4**, am 25.12.2026 vollständig mit ESPHome 2026.7.0,
 PlatformIO und ESP-IDF 5.5.4 gebaut und als ESP32-S3-OTA geprüft:
 **1.814.480 Bytes**, SHA-256
@@ -597,7 +614,9 @@ protokollieren. Die zusätzlich im veröffentlichten Herstellerquelltext
 fehlende Öffnung `struct RadarLayout {` ist wie in rk.1 ergänzt; bestehende
 Layoutberechnung unverändert. Herstellerlizenz in `LICENSE.txt` erhalten.
 
-Die `.firmware.ota.bin` nur im lokalen Geräte-Setup manuell auswählen.
+Bei den historischen Ständen bis rk.4 die `.firmware.ota.bin` im lokalen
+Geräte-Setup auswählen; ab rk.5 gelten die oben beschriebenen zusätzlichen
+Updatewege über HA oder `/firmware`.
 Keine Factory-Datei oder Speicherlöschung verwenden. Bestehende Geräte-
 Einstellungen sollen durch dieselben Preference-Schlüssel erhalten bleiben;
 dies ist kein ausgelesenes Einstellungsbackup. Kein HA-/Pi-Neustart nötig.
