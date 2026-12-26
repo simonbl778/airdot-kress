@@ -30,7 +30,7 @@ tatsächliche SoC-Entity und die ESPHome-Aktion des dortigen Geräts verwenden.
 Anzeigeoption und Datenzuordnung können sich unterscheiden; das Binary bleibt
 gleich. Keine Haus-IP, PV-Entity oder GitHub-Zugangsdaten neu einkompilieren.
 
-**Vom Nutzer im Folgeauftrag bestätigt und ab rk.5 umgesetzt:** eigener GitHub-Releasekanal
+**Vom Nutzer am 26.12.2026 bestätigt und ab rk.5 umgesetzt:** eigener GitHub-Releasekanal
 mit fertig gebauter OTA-Datei und passendem ESPHome-Manifest. Eine native
 ESPHome-Update-Entität im Dot lässt das jeweilige HA ausdrücklich prüfen
 und installieren. Das Gerät lädt die freigegebene Datei selbst über
@@ -493,6 +493,8 @@ dieser begrenzt normale Onlinefunktionen und unterdrückt Kameraeinblendungen.
 Automatische Herstellerchecks/-downloads sollen weiterhin ausgeschaltet bleiben.
 **Nachfolgend vom Nutzer ausdrücklich für die nächste Version beauftragt.
 In rk.5 implementiert; rk.4 behält historisch den bisherigen Browser-Zugang per Taste.**
+
+<a id="fernupdates-über-raspi-tailscale-oder-github"></a>
 
 ### Historische Fernupdate-Optionen bis rk.4
 

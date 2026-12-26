@@ -26,6 +26,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -88,6 +90,7 @@ jobs:
           SOURCE_COMMIT: ${{ github.sha }}
         run: |
           gh release create "$RELEASE_VERSION" release/* \
-            --target "$SOURCE_COMMIT" --latest \
+            --target "$SOURCE_COMMIT" --draft \
             --title "AirDot $RELEASE_VERSION · Kress & Vogt" \
             --notes-file release/release-notes.md
+          gh release edit "$RELEASE_VERSION" --draft=false --latest

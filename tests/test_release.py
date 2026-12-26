@@ -72,10 +72,13 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(workflow['jobs']['publish']['permissions'], {'contents': 'write'})
         self.assertIn('inputs.publish', workflow['jobs']['publish']['if'])
         self.assertEqual(workflow['jobs']['publish']['needs'], 'build')
+        self.assertEqual(workflow['jobs']['build']['steps'][0]['with']['fetch-depth'], '0')
         text = (ROOT / '.github/workflows/firmware-release.yml').read_text()
         self.assertNotIn('--clobber', text)
         self.assertNotIn('sensy-one/AirDot/releases', text)
         self.assertIn('ESPHOME_DEFAULT_COMPILE_PROCESS_LIMIT: 3', text)
+        self.assertIn('--draft=false --latest', text)
+        self.assertIn('--target "$SOURCE_COMMIT" --draft', text)
 
 
 if __name__ == '__main__':
